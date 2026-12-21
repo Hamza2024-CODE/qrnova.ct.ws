@@ -487,6 +487,35 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         $svc->markDeletedForOwner($okPdf['public_uuid'], (int) $lu['id']);
         @rmdir($tmpRoot . '/' . (int) $lu['id']);
         @rmdir($tmpRoot);
+
+        // 3. ApprovedProductionStorage supports full direct upload + inline GET /pdf/{uuid} on compliant hosts
+        $prodRoot = $basePath . '/storage/temporary/test_prod_pdf_' . bin2hex(random_bytes(4));
+        $prodApp = $createSeededApp();
+        $pref = new \ReflectionClass($prodApp);
+        $pprop = $pref->getProperty('storage');
+        $pprop->setAccessible(true);
+        $pprop->setValue($prodApp, new \App\Services\Storage\StorageManager([
+            'deployment_profile' => 'approved_cloud',
+            'driver' => 'approved_production',
+            'capabilities' => ['allow_user_uploads' => true, 'allow_public_distribution' => true],
+            'drivers' => ['approved_production' => ['root' => $prodRoot]],
+        ]));
+
+        $pu = (new AuthService($prodApp))->register('Cloud Pdf', 'cpdf@qrnova.dz', 'Pass12345', 'ar', '127.0.0.1', 'Test');
+        $psvc = new \App\Services\FileLifecycleService($prodApp);
+        $pdfBytes = "%PDF-1.4\n1 0 obj<<>>endobj\n";
+        $storedProd = $psvc->storePrivateFile((int) $pu['id'], 'كتالوج-2026.pdf', $pdfBytes, 'application/pdf', 30);
+        $serveProd = $prodApp->handle(new Request('GET', '/pdf/' . $storedProd['public_uuid']));
+        $t->assertSame(200, $serveProd->statusCode());
+        $t->assertSame('application/pdf', $serveProd->header('Content-Type'));
+        $t->assertContains('inline;', $serveProd->header('Content-Disposition'));
+        $t->assertContains("filename*=UTF-8''", $serveProd->header('Content-Disposition'));
+        $t->assertSame($pdfBytes, $serveProd->content());
+
+        $psvc->markDeletedForOwner($storedProd['public_uuid'], (int) $pu['id']);
+        @unlink($prodRoot . '/.htaccess');
+        @rmdir($prodRoot . '/' . (int) $pu['id']);
+        @rmdir($prodRoot);
     });
 
     $t->test('Every registered controller route points to an existing method', static function (TestRunner $t) use ($createSeededApp): void {

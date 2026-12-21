@@ -94,7 +94,8 @@ final class StorageManager
 
         if ($driver === 'approved_production') {
             $root = (string) ($this->config['drivers']['approved_production']['root'] ?? '');
-            return new ApprovedProductionStorage($root);
+            $allowPublic = (bool) ($this->config['capabilities']['allow_public_distribution'] ?? false);
+            return new ApprovedProductionStorage($root, $allowUploads, $allowPublic);
         }
 
         return new DisabledInfinityFreeStorage();
