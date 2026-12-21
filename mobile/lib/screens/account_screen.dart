@@ -173,6 +173,30 @@ class _AccountScreenState extends State<AccountScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 10),
+                        const Divider(height: 1),
+                        const SizedBox(height: 10),
+                        Text(s.adminConsoleTitle, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.tonalIcon(
+                                onPressed: () => _open(AccountStore.adminUrl),
+                                icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
+                                label: Text(s.openAdminWeb, overflow: TextOverflow.ellipsis),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () => _open(AccountStore.adminPaymentsUrl),
+                                icon: const Icon(Icons.verified_outlined, size: 18),
+                                label: Text(s.openAdminPaymentsWeb, overflow: TextOverflow.ellipsis),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),

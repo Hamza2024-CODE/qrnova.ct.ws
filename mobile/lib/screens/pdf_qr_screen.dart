@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../l10n/strings.dart';
 import '../services/account_store.dart';
 import '../services/history_store.dart';
+import '../utils/export_helper.dart';
 import '../widgets/glass_ui.dart';
 
 class _PickedFileInfo {
@@ -40,12 +41,14 @@ class PdfQrScreen extends StatefulWidget {
 class _PdfQrScreenState extends State<PdfQrScreen> {
   static const int _maxBytes = 50 * 1024 * 1024; // 50 MB
 
+  final GlobalKey _pdfQrKey = GlobalKey();
   final TextEditingController _urlCtrl = TextEditingController();
   final TextEditingController _titleCtrl = TextEditingController();
   final TextEditingController _frameCtrl = TextEditingController(text: 'SCAN PDF');
 
   _PickedFileInfo? _pickedFile;
   bool _picking = false;
+  bool _exporting = false;
   String _encoded = '';
   Color _fgColor = const Color(0xFF1455A0);
   String _error = '';
@@ -395,38 +398,66 @@ class _PdfQrScreenState extends State<PdfQrScreen> {
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-                  child: Column(
-                    children: [
-                      QrImageView(
-                        data: _encoded,
-                        version: QrVersions.auto,
-                        size: 200,
-                        backgroundColor: Colors.white,
-                        eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: _fgColor),
-                        dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: _fgColor),
-                      ),
-                      if (_frameCtrl.text.trim().isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                          decoration: BoxDecoration(color: _fgColor, borderRadius: BorderRadius.circular(999)),
-                          child: Text(
-                            _frameCtrl.text.trim(),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
-                          ),
+                RepaintBoundary(
+                  key: _pdfQrKey,
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                    child: Column(
+                      children: [
+                        QrImageView(
+                          data: _encoded,
+                          version: QrVersions.auto,
+                          size: 200,
+                          backgroundColor: Colors.white,
+                          eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: _fgColor),
+                          dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: _fgColor),
                         ),
+                        if (_frameCtrl.text.trim().isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                            decoration: BoxDecoration(color: _fgColor, borderRadius: BorderRadius.circular(999)),
+                            child: Text(
+                              _frameCtrl.text.trim(),
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
-                OutlinedButton.icon(
-                  onPressed: _saveQr,
-                  icon: const Icon(Icons.bookmark_add_outlined),
-                  label: Text(s.saveHistory),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _saveQr,
+                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                      label: Text(s.saveHistory),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: _exporting
+                          ? null
+                          : () async {
+                              setState(() => _exporting = true);
+                              try {
+                                await ExportHelper.sharePngFromBoundary(
+                                  _pdfQrKey,
+                                  filePrefix: 'qrnova_pdf_qr',
+                                  text: _titleCtrl.text.trim().isEmpty ? 'QRNova PDF QR' : _titleCtrl.text.trim(),
+                                );
+                              } finally {
+                                if (mounted) setState(() => _exporting = false);
+                              }
+                            },
+                      icon: const Icon(Icons.share_rounded, size: 18),
+                      label: Text(s.sharePng),
+                    ),
+                  ],
                 ),
               ],
             ),

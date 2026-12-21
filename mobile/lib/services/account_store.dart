@@ -49,6 +49,9 @@ class AccountStore {
   static const String dashboardUrl = '$baseWebUrl/dashboard';
   static const String pdfQrWebUrl = '$baseWebUrl/dashboard/pdf-qr';
   static const String pricingUrl = '$baseWebUrl/pricing';
+  static const String adminUrl = '$baseWebUrl/admin/login';
+  static const String adminPaymentsUrl = '$baseWebUrl/admin/payments';
+  static const String adminSettingsUrl = '$baseWebUrl/admin/settings';
 
   static Future<AccountProfile?> load() async {
     final prefs = await SharedPreferences.getInstance();

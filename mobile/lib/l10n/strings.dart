@@ -19,6 +19,10 @@ class AppStrings {
   String get qrFrameLabel => _pick('نص الإطار (اختياري)', 'Libellé du cadre', 'Frame CTA label');
   String get generate => _pick('توليد الرمز', 'Générer', 'Generate');
   String get saveHistory => _pick('حفظ في السجل', 'Enregistrer', 'Save to History');
+  String get sharePng => _pick('مشاركة PNG', 'Partager PNG', 'Share PNG');
+  String get savePng => _pick('حفظ PNG', 'Sauver PNG', 'Save PNG');
+  String get pngSavedToast => _pick('تم حفظ صورة PNG بنجاح', 'Image PNG enregistrée', 'PNG image saved successfully');
+  String get pngFailedToast => _pick('تعذّر تصدير الصورة حالياً', 'Échec de l’export PNG', 'Could not export PNG image');
   String get savedToast => _pick('تم الحفظ في السجل المحلي', 'Enregistré dans l’historique', 'Saved to local history');
 
   // Account & Cloud Portal
@@ -30,6 +34,9 @@ class AppStrings {
   String get openLoginWeb => _pick('تسجيل الدخول إلى المنصة', 'Se connecter sur le web', 'Sign In on Web');
   String get openRegisterWeb => _pick('إنشاء حساب', 'Créer un compte', 'Register');
   String get openDashboardWeb => _pick('لوحة التحكم', 'Tableau de bord', 'Dashboard');
+  String get adminConsoleTitle => _pick('لوحة تحكم المطور (Super Admin)', 'Console Super Admin', 'Super Admin Console');
+  String get openAdminWeb => _pick('فتح لوحة الإدارة', 'Ouvrir Admin', 'Open Admin');
+  String get openAdminPaymentsWeb => _pick('مراجعة المدفوعات', 'Paiements', 'Payments Queue');
   String get localProfileTitle => _pick('بيانات ملفك داخل التطبيق', 'Profil local dans l’app', 'In-App Personal Profile');
   String get localProfileSub => _pick('تُحفظ على هذا الجهاز فقط لعرض اسمك وبريدك بسهولة', 'Enregistré localement sur cet appareil uniquement', 'Saved locally on this device only');
   String get fullNameLabel => _pick('الاسم الكامل', 'Nom complet', 'Full Name');

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../services/history_store.dart';
 import '../utils/barcode_encoder.dart';
+import '../utils/export_helper.dart';
 import '../widgets/glass_ui.dart';
 
 class BarcodeScreen extends StatefulWidget {
@@ -13,11 +14,13 @@ class BarcodeScreen extends StatefulWidget {
 }
 
 class _BarcodeScreenState extends State<BarcodeScreen> {
+  final GlobalKey _barcodeKey = GlobalKey();
   final TextEditingController _controller = TextEditingController(text: '590123412345');
   String _format = 'EAN-13';
   BarcodeResult? _barcode;
   String _error = '';
   Color _barColor = const Color(0xFF0F172A);
+  bool _exporting = false;
 
   @override
   void initState() {
@@ -52,6 +55,36 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
     }
   }
 
+  Future<void> _exportPng({required bool share}) async {
+    if (_barcode == null || _exporting) return;
+    setState(() => _exporting = true);
+    try {
+      if (share) {
+        await ExportHelper.sharePngFromBoundary(
+          _barcodeKey,
+          filePrefix: 'qrnova_barcode_${_barcode!.format}',
+          text: '${_barcode!.format}: ${_barcode!.display}',
+        );
+      } else {
+        final path = await ExportHelper.savePngFromBoundary(
+          _barcodeKey,
+          filePrefix: 'qrnova_barcode_${_barcode!.format}',
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(path != null ? widget.strings.pngSavedToast : widget.strings.pngFailedToast)),
+          );
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.strings.pngFailedToast)));
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -69,39 +102,59 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        height: 92,
-                        child: CustomPaint(
-                          painter: BarcodePainter(pattern: _barcode!.pattern, color: _barColor),
+                RepaintBoundary(
+                  key: _barcodeKey,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          height: 92,
+                          child: CustomPaint(
+                            painter: BarcodePainter(pattern: _barcode!.pattern, color: _barColor),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        _barcode!.display,
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 2,
-                          color: _barColor,
-                          fontSize: 16,
+                        const SizedBox(height: 10),
+                        Text(
+                          _barcode!.display,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2,
+                            color: _barColor,
+                            fontSize: 16,
+                          ),
                         ),
-                      ),
-                      Text(_barcode!.format, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-                    ],
+                        Text(_barcode!.format, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: _save,
-                  icon: const Icon(Icons.bookmark_add_outlined),
-                  label: Text(s.saveHistory),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _save,
+                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                      label: Text(s.saveHistory),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: _exporting ? null : () => _exportPng(share: true),
+                      icon: const Icon(Icons.share_rounded, size: 18),
+                      label: Text(s.sharePng),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _exporting ? null : () => _exportPng(share: false),
+                      icon: const Icon(Icons.download_rounded, size: 18),
+                      label: Text(s.savePng),
+                    ),
+                  ],
                 ),
               ],
             ),
