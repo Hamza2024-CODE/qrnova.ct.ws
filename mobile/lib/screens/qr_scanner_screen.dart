@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../l10n/strings.dart';
+import '../services/history_store.dart';
 import '../widgets/glass_ui.dart';
 
 class QrScannerScreen extends StatefulWidget {
@@ -37,6 +38,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                       final raw = barcode.rawValue;
                       if (raw != null && raw.isNotEmpty && raw != _lastValue) {
                         setState(() => _lastValue = raw);
+                        HistoryStore.add(kind: 'scan', title: 'Scanned Code', value: raw);
                       }
                     }
                   },
@@ -51,7 +53,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981)),
-                title: const Text('Scanned Result', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: const Text('Scanned & Saved', style: TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: SelectableText(_lastValue!),
                 trailing: IconButton(
                   icon: const Icon(Icons.clear_rounded),

@@ -19,6 +19,9 @@ use App\Helpers\Icon;
             <a href="<?= e($router->route('pricing')) ?>" class="qn-btn qn-btn--outline qn-btn--lg">
                 <?= e($translator->trans('site.cta_pricing')) ?>
             </a>
+            <a href="<?= e($router->route('download')) ?>" class="qn-btn qn-btn--teal qn-btn--lg">
+                <?= Icon::svg('download', 18) ?> <?= e($translator->trans('site.nav_download')) ?>
+            </a>
         </div>
     </div>
 

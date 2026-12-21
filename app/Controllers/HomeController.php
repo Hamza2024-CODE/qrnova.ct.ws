@@ -71,6 +71,38 @@ final class HomeController extends BaseController
     }
 
     /** @param array<string, string> $params */
+    public function download(Request $request, array $params = []): Response
+    {
+        $apkUrl = '';
+        $apkVersion = '1.0.0';
+        $apkSize = '61.6 MB';
+        $apkSha256 = '';
+
+        try {
+            $sysRepo = new SystemRepository($this->app->database());
+            $apkUrl = trim($sysRepo->getSetting('app_apk_url', ''));
+            $apkVersion = trim($sysRepo->getSetting('app_apk_version', '1.0.0')) ?: '1.0.0';
+            $apkSize = trim($sysRepo->getSetting('app_apk_size', '61.6 MB')) ?: '61.6 MB';
+            $apkSha256 = trim($sysRepo->getSetting('app_apk_sha256', ''));
+        } catch (\Throwable $ignored) {
+            // Gracefully render PWA install even before settings are populated
+        }
+
+        if ($apkUrl !== '' && !Url::isSafeExternalUrl($apkUrl)) {
+            $apkUrl = '';
+        }
+
+        return $this->render('public/download', [
+            'title' => $this->trans('site.download_page_title') . ' — QRNova',
+            'apkUrl' => $apkUrl,
+            'apkVersion' => $apkVersion,
+            'apkSize' => $apkSize,
+            'apkSha256' => $apkSha256,
+            'githubReleasesUrl' => 'https://github.com/Hamza2024-CODE/qrnova.ct.ws/releases',
+        ], 'layouts/public');
+    }
+
+    /** @param array<string, string> $params */
     public function pricing(Request $request, array $params = []): Response
     {
         $plans = [];
@@ -205,7 +237,7 @@ final class HomeController extends BaseController
     public function sitemap(Request $request, array $params = []): Response
     {
         $baseUrl = rtrim((string) $this->app->config()->get('app.url', 'http://localhost'), '/');
-        $paths = ['/', '/features', '/pricing', '/how-it-works', '/developer', '/about', '/faq', '/contact', '/privacy', '/terms'];
+        $paths = ['/', '/features', '/pricing', '/how-it-works', '/developer', '/download', '/about', '/faq', '/contact', '/privacy', '/terms'];
         $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
         foreach ($paths as $p) {
             $xml .= '<url><loc>' . htmlspecialchars($baseUrl . $p, ENT_QUOTES, 'UTF-8') . '</loc></url>';

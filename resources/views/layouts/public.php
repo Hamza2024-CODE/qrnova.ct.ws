@@ -39,6 +39,7 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
                     <a href="<?= e($router->route('home')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_home')) ?></a>
                     <a href="<?= e($router->route('page.features')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_features')) ?></a>
                     <a href="<?= e($router->route('pricing')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_pricing')) ?></a>
+                    <a href="<?= e($router->route('download')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_download')) ?></a>
                     <a href="<?= e($router->route('developer')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_developer')) ?></a>
                     <a href="<?= e($router->route('page.faq')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_faq')) ?></a>
                     <a href="<?= e($router->route('contact')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_contact')) ?></a>
@@ -74,6 +75,7 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
             <a href="<?= e($router->route('home')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_home')) ?></a>
             <a href="<?= e($router->route('page.features')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_features')) ?></a>
             <a href="<?= e($router->route('pricing')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_pricing')) ?></a>
+            <a href="<?= e($router->route('download')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_download')) ?></a>
             <a href="<?= e($router->route('developer')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_developer')) ?></a>
             <a href="<?= e($router->route('page.faq')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_faq')) ?></a>
             <a href="<?= e($router->route('contact')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_contact')) ?></a>
@@ -110,6 +112,7 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
                         <li><a href="<?= e($router->route('page.features')) ?>"><?= e($translator->trans('site.nav_features')) ?></a></li>
                         <li><a href="<?= e($router->route('pricing')) ?>"><?= e($translator->trans('site.nav_pricing')) ?></a></li>
                         <li><a href="<?= e($router->route('page.how-it-works')) ?>"><?= e($translator->trans('site.nav_how')) ?></a></li>
+                        <li><a href="<?= e($router->route('download')) ?>"><?= e($translator->trans('site.nav_download')) ?></a></li>
                         <li><a href="<?= e($router->route('developer')) ?>"><?= e($translator->trans('site.nav_developer')) ?></a></li>
                     </ul>
                 </div>

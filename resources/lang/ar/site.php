@@ -9,6 +9,8 @@ return [
     'nav_how' => 'كيف يعمل',
     'nav_about' => 'عن المنصة',
     'nav_developer' => 'مطور المنصة',
+    'nav_download' => 'تحميل التطبيق',
+    'download_page_title' => 'تحميل تطبيق QRNova',
     'nav_faq' => 'الأسئلة الشائعة',
     'nav_contact' => 'تواصل معنا',
     'nav_login' => 'تسجيل الدخول',

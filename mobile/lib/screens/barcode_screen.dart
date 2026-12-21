@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
+import '../services/history_store.dart';
+import '../utils/barcode_encoder.dart';
 import '../widgets/glass_ui.dart';
 
 class BarcodeScreen extends StatefulWidget {
@@ -13,40 +15,41 @@ class BarcodeScreen extends StatefulWidget {
 class _BarcodeScreenState extends State<BarcodeScreen> {
   final TextEditingController _controller = TextEditingController(text: '590123412345');
   String _format = 'EAN-13';
-  String _result = '';
+  BarcodeResult? _barcode;
+  String _error = '';
+  Color _barColor = const Color(0xFF0F172A);
 
-  String _gs1CheckDigit(String digits) {
-    int sum = 0;
-    for (int i = 0; i < digits.length; i++) {
-      final d = int.parse(digits[digits.length - 1 - i]);
-      sum += (i % 2 == 0) ? d * 3 : d;
-    }
-    return ((10 - (sum % 10)) % 10).toString();
+  @override
+  void initState() {
+    super.initState();
+    _generate();
   }
 
-  void _validate() {
-    final val = _controller.text.trim();
-    if (_format == 'EAN-13') {
-      if (!RegExp(r'^\d{12,13}$').hasMatch(val)) {
-        setState(() => _result = 'EAN-13 requires 12 or 13 digits.');
-        return;
-      }
-      final body = val.substring(0, 12);
-      final check = _gs1CheckDigit(body);
-      setState(() => _result = 'Valid EAN-13: $body$check (Check digit: $check)');
-      return;
+  void _generate() {
+    try {
+      final res = BarcodeEncoderDart.encode(_format, _controller.text);
+      setState(() {
+        _barcode = res;
+        _error = '';
+      });
+    } catch (e) {
+      setState(() {
+        _barcode = null;
+        _error = e.toString().replaceFirst('Invalid argument(s): ', '');
+      });
     }
-    if (_format == 'UPC-A') {
-      if (!RegExp(r'^\d{11,12}$').hasMatch(val)) {
-        setState(() => _result = 'UPC-A requires 11 or 12 digits.');
-        return;
-      }
-      final body = val.substring(0, 11);
-      final check = _gs1CheckDigit(body);
-      setState(() => _result = 'Valid UPC-A: $body$check (Check digit: $check)');
-      return;
+  }
+
+  Future<void> _save() async {
+    if (_barcode == null) return;
+    await HistoryStore.add(
+      kind: 'barcode',
+      title: '${_barcode!.format} Barcode',
+      value: _barcode!.display,
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.strings.savedToast)));
     }
-    setState(() => _result = val.isNotEmpty ? '$_format payload ready: $val' : 'Payload cannot be empty.');
   }
 
   @override
@@ -57,47 +60,103 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.strings;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 108),
       children: [
+        if (_barcode != null)
+          GlassSurface(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        height: 92,
+                        child: CustomPaint(
+                          painter: BarcodePainter(pattern: _barcode!.pattern, color: _barColor),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        _barcode!.display,
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 2,
+                          color: _barColor,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(_barcode!.format, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _save,
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: Text(s.saveHistory),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 14),
         GlassSurface(
           padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.strings.barcodeHint, style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: 14),
+              Text(s.barcodeHint, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _format,
-                decoration: const InputDecoration(labelText: 'Format'),
-                items: const [
-                  DropdownMenuItem(value: 'EAN-13', child: Text('EAN-13')),
-                  DropdownMenuItem(value: 'EAN-8', child: Text('EAN-8')),
-                  DropdownMenuItem(value: 'UPC-A', child: Text('UPC-A')),
-                  DropdownMenuItem(value: 'Code 128', child: Text('Code 128')),
-                  DropdownMenuItem(value: 'Code 39', child: Text('Code 39')),
+                decoration: const InputDecoration(labelText: 'Symbology (10 Formats)'),
+                items: [
+                  for (final fmt in BarcodeEncoderDart.formats)
+                    DropdownMenuItem(value: fmt, child: Text(fmt)),
                 ],
                 onChanged: (v) {
-                  if (v != null) setState(() => _format = v);
+                  if (v != null) {
+                    setState(() => _format = v);
+                  }
                 },
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               TextField(
                 controller: _controller,
-                decoration: const InputDecoration(labelText: 'Barcode Digits / Text'),
+                decoration: const InputDecoration(labelText: 'Barcode Data'),
               ),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: _validate, child: const Text('Validate & Calculate Check Digit')),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Black'),
+                    selected: _barColor == const Color(0xFF0F172A),
+                    onSelected: (_) => setState(() => _barColor = const Color(0xFF0F172A)),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Blue'),
+                    selected: _barColor == const Color(0xFF1455A0),
+                    onSelected: (_) => setState(() => _barColor = const Color(0xFF1455A0)),
+                  ),
+                ],
+              ),
+              if (_error.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(_error, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w600)),
+              ],
+              const SizedBox(height: 14),
+              FilledButton(onPressed: _generate, child: Text(s.generate)),
             ],
           ),
         ),
-        if (_result.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          GlassSurface(
-            padding: const EdgeInsets.all(16),
-            child: SelectableText(_result, style: const TextStyle(fontWeight: FontWeight.w600)),
-          ),
-        ],
       ],
     );
   }

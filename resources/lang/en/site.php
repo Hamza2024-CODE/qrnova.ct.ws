@@ -9,6 +9,8 @@ return [
     'nav_how' => 'How It Works',
     'nav_about' => 'About',
     'nav_developer' => 'Developer',
+    'nav_download' => 'Download App',
+    'download_page_title' => 'Download QRNova App',
     'nav_faq' => 'FAQ',
     'nav_contact' => 'Contact',
     'nav_login' => 'Login',

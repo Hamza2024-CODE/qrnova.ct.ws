@@ -31,6 +31,14 @@ $csrf = new \App\Helpers\Csrf($session, (string) $config->get('security.csrf.tok
         <div class="qn-form-group"><label class="qn-label">BaridiMob RIP</label><input class="qn-input" name="baridimob_rip" value="<?= e($settings['baridimob_rip'] ?? '') ?>"></div>
         <div class="qn-form-group"><label class="qn-label">Account Holder</label><input class="qn-input" name="baridimob_account_holder" value="<?= e($settings['baridimob_account_holder'] ?? '') ?>"></div>
         <div class="qn-form-group"><label class="qn-label">Payment Instructions</label><textarea class="qn-textarea" name="baridimob_instructions"><?= e($settings['baridimob_instructions'] ?? '') ?></textarea></div>
+        <div class="qn-form-row">
+            <div class="qn-form-group"><label class="qn-label">Android APK External URL (GitHub Releases / HTTPS)</label><input class="qn-input" type="url" name="app_apk_url" value="<?= e($settings['app_apk_url'] ?? '') ?>" placeholder="https://github.com/.../app-release.apk"></div>
+            <div class="qn-form-group"><label class="qn-label">APK Version</label><input class="qn-input" name="app_apk_version" value="<?= e($settings['app_apk_version'] ?? '1.0.0') ?>"></div>
+        </div>
+        <div class="qn-form-row">
+            <div class="qn-form-group"><label class="qn-label">APK Size</label><input class="qn-input" name="app_apk_size" value="<?= e($settings['app_apk_size'] ?? '61.6 MB') ?>"></div>
+            <div class="qn-form-group"><label class="qn-label">APK SHA-256 (optional)</label><input class="qn-input" name="app_apk_sha256" value="<?= e($settings['app_apk_sha256'] ?? '') ?>"></div>
+        </div>
         <button type="submit" class="qn-btn qn-btn--primary">Save Settings</button>
     </form>
 

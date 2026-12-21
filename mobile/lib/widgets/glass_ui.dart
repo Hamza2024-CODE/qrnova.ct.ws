@@ -158,9 +158,9 @@ class FloatingPillNavBar extends StatelessWidget {
 
     final items = const [
       (Icons.qr_code_2_outlined, Icons.qr_code_2_rounded, 'QR'),
+      (Icons.picture_as_pdf_outlined, Icons.picture_as_pdf_rounded, 'PDF'),
       (Icons.qr_code_scanner_outlined, Icons.qr_code_scanner_rounded, 'Scan'),
       (Icons.view_week_outlined, Icons.view_week_rounded, 'Barcode'),
-      (Icons.credit_card_outlined, Icons.credit_card_rounded, 'Plans'),
     ];
 
     return SafeArea(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../l10n/strings.dart';
+import '../services/history_store.dart';
 import '../widgets/glass_ui.dart';
 
 class QrGeneratorScreen extends StatefulWidget {
@@ -13,29 +14,61 @@ class QrGeneratorScreen extends StatefulWidget {
 
 class _QrGeneratorScreenState extends State<QrGeneratorScreen> {
   final TextEditingController _input = TextEditingController(text: 'https://qrnova.ct.ws');
+  final TextEditingController _title = TextEditingController();
+  final TextEditingController _frame = TextEditingController();
   String _type = 'url';
   String _encoded = 'https://qrnova.ct.ws';
   Color _fgColor = const Color(0xFF1455A0);
+  bool _dots = false;
 
   void _rebuildPayload() {
     final raw = _input.text.trim();
     String next = raw;
-    if (_type == 'email' && !raw.startsWith('mailto:')) {
-      next = 'mailto:$raw';
-    } else if (_type == 'phone' && !raw.startsWith('tel:')) {
-      next = 'tel:$raw';
-    } else if (_type == 'whatsapp') {
-      final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
-      next = 'https://wa.me/$digits';
-    } else if (_type == 'wifi') {
-      next = 'WIFI:T:WPA;S:$raw;P:;;';
+    switch (_type) {
+      case 'email':
+        next = raw.startsWith('mailto:') ? raw : 'mailto:$raw';
+        break;
+      case 'phone':
+        next = raw.startsWith('tel:') ? raw : 'tel:${raw.replaceAll(RegExp(r'[^0-9+]'), '')}';
+        break;
+      case 'sms':
+        next = 'SMSTO:${raw.replaceAll(RegExp(r'[^0-9+]'), '')}:';
+        break;
+      case 'whatsapp':
+        next = 'https://wa.me/${raw.replaceAll(RegExp(r'[^0-9]'), '')}';
+        break;
+      case 'wifi':
+        next = 'WIFI:T:WPA;S:$raw;P:;;';
+        break;
+      case 'vcard':
+        next = 'BEGIN:VCARD\nVERSION:3.0\nFN:$raw\nEND:VCARD';
+        break;
+      case 'geo':
+        next = raw.startsWith('geo:') ? raw : 'geo:$raw';
+        break;
+      case 'event':
+        next = 'BEGIN:VEVENT\nSUMMARY:$raw\nDTSTART:20261225T100000Z\nEND:VEVENT';
+        break;
     }
     setState(() => _encoded = next.isEmpty ? 'https://qrnova.ct.ws' : next);
+  }
+
+  Future<void> _saveToHistory() async {
+    await HistoryStore.add(
+      kind: 'qr',
+      title: _title.text.trim().isEmpty ? '${_type.toUpperCase()} QR' : _title.text.trim(),
+      value: _encoded,
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.strings.savedToast)));
+    }
   }
 
   @override
   void dispose() {
     _input.dispose();
+    _title.dispose();
+    _frame.dispose();
     super.dispose();
   }
 
@@ -47,32 +80,61 @@ class _QrGeneratorScreenState extends State<QrGeneratorScreen> {
       children: [
         GlassSurface(
           padding: const EdgeInsets.all(22),
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: _fgColor.withValues(alpha: 0.14),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _fgColor.withValues(alpha: 0.14),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    QrImageView(
+                      data: _encoded,
+                      version: QrVersions.auto,
+                      size: 204,
+                      backgroundColor: Colors.white,
+                      eyeStyle: QrEyeStyle(
+                        eyeShape: _dots ? QrEyeShape.circle : QrEyeShape.square,
+                        color: _fgColor,
+                      ),
+                      dataModuleStyle: QrDataModuleStyle(
+                        dataModuleShape: _dots ? QrDataModuleShape.circle : QrDataModuleShape.square,
+                        color: _fgColor,
+                      ),
+                    ),
+                    if (_frame.text.trim().isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                        decoration: BoxDecoration(color: _fgColor, borderRadius: BorderRadius.circular(999)),
+                        child: Text(
+                          _frame.text.trim(),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              child: QrImageView(
-                data: _encoded,
-                version: QrVersions.auto,
-                size: 210,
-                backgroundColor: Colors.white,
-                eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: _fgColor),
-                dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: _fgColor),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _saveToHistory,
+                icon: const Icon(Icons.bookmark_add_outlined),
+                label: Text(s.saveHistory),
               ),
-            ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         GlassSurface(
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -83,11 +145,17 @@ class _QrGeneratorScreenState extends State<QrGeneratorScreen> {
                 decoration: InputDecoration(labelText: s.qrTypeLabel),
                 items: const [
                   DropdownMenuItem(value: 'url', child: Text('URL')),
+                  DropdownMenuItem(value: 'pdf', child: Text('PDF Link')),
                   DropdownMenuItem(value: 'text', child: Text('Plain Text')),
+                  DropdownMenuItem(value: 'wifi', child: Text('Wi-Fi SSID')),
+                  DropdownMenuItem(value: 'vcard', child: Text('vCard Contact')),
                   DropdownMenuItem(value: 'email', child: Text('Email')),
                   DropdownMenuItem(value: 'phone', child: Text('Phone')),
+                  DropdownMenuItem(value: 'sms', child: Text('SMS')),
                   DropdownMenuItem(value: 'whatsapp', child: Text('WhatsApp')),
-                  DropdownMenuItem(value: 'wifi', child: Text('Wi-Fi SSID')),
+                  DropdownMenuItem(value: 'geo', child: Text('Geo (lat,lng)')),
+                  DropdownMenuItem(value: 'event', child: Text('Calendar Event')),
+                  DropdownMenuItem(value: 'menu', child: Text('Digital Menu URL')),
                 ],
                 onChanged: (v) {
                   if (v != null) {
@@ -96,35 +164,51 @@ class _QrGeneratorScreenState extends State<QrGeneratorScreen> {
                   }
                 },
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _title,
+                decoration: InputDecoration(labelText: s.qrTitleLabel),
+              ),
+              const SizedBox(height: 12),
               TextField(
                 controller: _input,
                 decoration: InputDecoration(labelText: s.qrInputLabel),
                 onChanged: (_) => _rebuildPayload(),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _frame,
+                maxLength: 24,
+                decoration: InputDecoration(labelText: s.qrFrameLabel),
+                onChanged: (_) => setState(() {}),
+              ),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   ChoiceChip(
-                    label: const Text('QRNova Blue'),
+                    label: const Text('Blue'),
                     selected: _fgColor == const Color(0xFF1455A0),
                     onSelected: (_) => setState(() => _fgColor = const Color(0xFF1455A0)),
                   ),
                   ChoiceChip(
-                    label: const Text('Slate Dark'),
+                    label: const Text('Teal'),
+                    selected: _fgColor == const Color(0xFF009688),
+                    onSelected: (_) => setState(() => _fgColor = const Color(0xFF009688)),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Slate'),
                     selected: _fgColor == const Color(0xFF0F172A),
                     onSelected: (_) => setState(() => _fgColor = const Color(0xFF0F172A)),
                   ),
-                  ChoiceChip(
-                    label: const Text('Emerald'),
-                    selected: _fgColor == const Color(0xFF047857),
-                    onSelected: (_) => setState(() => _fgColor = const Color(0xFF047857)),
+                  FilterChip(
+                    label: const Text('Rounded Dots'),
+                    selected: _dots,
+                    onSelected: (v) => setState(() => _dots = v),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: _rebuildPayload,
                 icon: const Icon(Icons.qr_code_2_rounded),

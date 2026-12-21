@@ -239,6 +239,7 @@ final class AdminController extends BaseController
             'platform_name', 'contact_email', 'default_locale', 'registration_enabled',
             'maintenance_mode', 'baridimob_rip', 'baridimob_account_holder',
             'baridimob_instructions', 'free_retention_days',
+            'app_apk_url', 'app_apk_version', 'app_apk_size', 'app_apk_sha256',
         ];
         foreach ($allowedKeys as $key) {
             if ($request->input($key) !== null) {

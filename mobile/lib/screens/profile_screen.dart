@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../widgets/glass_ui.dart';
+import 'billing_screen.dart';
+import 'developer_screen.dart';
+import 'history_screen.dart';
 
-/// Clean end-user Profile & Preferences screen — zero developer/server diagnostics exposed.
+/// Clean end-user Profile & Tools screen — zero developer/server diagnostics exposed.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
@@ -50,12 +53,47 @@ class ProfileScreen extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      s.profileSubtitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    Text(s.profileSubtitle, style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        GlassSurface(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.history_rounded, color: Color(0xFF1455A0)),
+                title: Text(s.historyTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HistoryScreen(strings: s))),
+              ),
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              ListTile(
+                leading: const Icon(Icons.credit_card_rounded, color: Color(0xFF2878D0)),
+                title: Text(s.baridiTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => GlassBackdrop(
+                      child: Scaffold(
+                        backgroundColor: Colors.transparent,
+                        appBar: AppBar(title: Text(s.baridiTitle)),
+                        body: BillingScreen(strings: s),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              ListTile(
+                leading: const Icon(Icons.code_rounded, color: Color(0xFF009688)),
+                title: Text(s.developerTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DeveloperScreen(strings: s))),
               ),
             ],
           ),

@@ -166,4 +166,30 @@
             });
         }
     }
+
+    // PWA Install Prompt handler on /download page
+    var deferredInstallPrompt = null;
+    var pwaInstallBtn = document.getElementById('qn-pwa-install');
+    var pwaMsg = document.getElementById('qn-pwa-msg');
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+    });
+    if (pwaInstallBtn) {
+        pwaInstallBtn.addEventListener('click', function () {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(function (choice) {
+                    if (pwaMsg) {
+                        pwaMsg.textContent = choice.outcome === 'accepted'
+                            ? 'QRNova installed successfully!'
+                            : 'Installation dismissed. You can install anytime from your browser menu.';
+                    }
+                    deferredInstallPrompt = null;
+                });
+            } else if (pwaMsg) {
+                pwaMsg.textContent = 'To install: on iPhone Safari tap Share → "Add to Home Screen"; on Chrome/Edge tap the install icon in the address bar.';
+            }
+        });
+    }
 })();

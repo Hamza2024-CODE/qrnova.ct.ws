@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/strings.dart';
 import 'screens/barcode_screen.dart';
-import 'screens/billing_screen.dart';
+import 'screens/pdf_qr_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/qr_generator_screen.dart';
 import 'screens/qr_scanner_screen.dart';
@@ -120,9 +120,9 @@ class _QRNovaHomeShellState extends State<QRNovaHomeShell> {
     final s = widget.strings;
     final pages = [
       QrGeneratorScreen(strings: s),
+      PdfQrScreen(strings: s),
       QrScannerScreen(strings: s),
       BarcodeScreen(strings: s),
-      BillingScreen(strings: s),
       ProfileScreen(
         strings: s,
         isDark: widget.isDark,
