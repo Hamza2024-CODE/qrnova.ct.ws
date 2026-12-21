@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../services/account_store.dart';
+import '../services/qrnova_api.dart';
 import '../widgets/glass_ui.dart';
+import 'admin_screen.dart';
 
-/// Personal Account screen:
-/// 1) Local in-app profile card (name, email, phone, company — no passwords saved)
-/// 2) Direct one-tap links to the live QRNova web account (login, register, dashboard)
+/// Native REST API v1 Account screen:
+/// Login / Register directly via Bearer token stored in FlutterSecureStorage,
+/// edit profile, view live metrics, and open the native Super Admin Console.
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key, required this.strings});
   final AppStrings strings;
@@ -17,90 +19,132 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _emailCtrl = TextEditingController();
+  final TextEditingController _passCtrl = TextEditingController();
   final TextEditingController _phoneCtrl = TextEditingController();
   final TextEditingController _companyCtrl = TextEditingController();
+
   bool _loading = true;
-  bool _hasProfile = false;
+  bool _busy = false;
+  bool _isRegisterMode = false;
   String _error = '';
+  String _role = 'free_user';
+  Map<String, dynamic> _metrics = const {};
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _init();
   }
 
-  Future<void> _load() async {
-    final profile = await AccountStore.load();
+  Future<void> _init() async {
+    await QrNovaApi.instance.init();
+    if (QrNovaApi.instance.isAuthenticated) {
+      await _refreshMe();
+    } else {
+      final local = await AccountStore.load();
+      if (local != null) {
+        _nameCtrl.text = local.fullName;
+        _emailCtrl.text = local.email;
+        _phoneCtrl.text = local.phone;
+        _companyCtrl.text = local.company;
+      }
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _refreshMe() async {
+    final res = await QrNovaApi.instance.me();
     if (!mounted) return;
-    if (profile != null) {
-      _nameCtrl.text = profile.fullName;
-      _emailCtrl.text = profile.email;
-      _phoneCtrl.text = profile.phone;
-      _companyCtrl.text = profile.company;
-      _hasProfile = true;
+    if (res.ok && res.data['user'] is Map<String, dynamic>) {
+      final u = res.data['user'] as Map<String, dynamic>;
+      _nameCtrl.text = '${u['full_name'] ?? ''}';
+      _emailCtrl.text = '${u['email'] ?? ''}';
+      _phoneCtrl.text = '${u['phone'] ?? ''}';
+      _companyCtrl.text = '${u['company_name'] ?? ''}';
+      _role = '${u['role'] ?? 'free_user'}';
+      _metrics = (res.data['metrics'] is Map<String, dynamic>) ? res.data['metrics'] as Map<String, dynamic> : const {};
+      await AccountStore.save(AccountProfile(
+        fullName: _nameCtrl.text,
+        email: _emailCtrl.text,
+        phone: _phoneCtrl.text,
+        company: _companyCtrl.text,
+      ));
+      setState(() => _error = '');
+    } else {
+      setState(() => _error = res.error);
     }
-    setState(() => _loading = false);
   }
 
-  Future<void> _save() async {
-    final s = widget.strings;
-    final name = _nameCtrl.text.trim();
-    final email = _emailCtrl.text.trim();
-    if (name.length < 2) {
-      setState(() => _error = s.isAr ? 'يرجى إدخال الاسم الكامل (حرفان على الأقل).' : 'Please enter your full name.');
-      return;
+  Future<void> _submitAuth() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    final res = _isRegisterMode
+        ? await QrNovaApi.instance.register(_nameCtrl.text, _emailCtrl.text, _passCtrl.text, widget.strings.code)
+        : await QrNovaApi.instance.login(_emailCtrl.text, _passCtrl.text);
+    if (!mounted) return;
+    if (res.ok) {
+      _passCtrl.clear();
+      await _refreshMe();
+      setState(() => _busy = false);
+    } else {
+      setState(() {
+        _busy = false;
+        _error = res.error;
+      });
     }
-    if (email.isNotEmpty && (!email.contains('@') || !email.contains('.'))) {
-      setState(() => _error = s.isAr ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.');
-      return;
+  }
+
+  Future<void> _saveProfile() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    if (QrNovaApi.instance.isAuthenticated) {
+      final res = await QrNovaApi.instance.updateProfile(
+        fullName: _nameCtrl.text.trim(),
+        phone: _phoneCtrl.text.trim(),
+        company: _companyCtrl.text.trim(),
+        locale: widget.strings.code,
+      );
+      if (!mounted) return;
+      if (!res.ok) {
+        setState(() {
+          _busy = false;
+          _error = res.error;
+        });
+        return;
+      }
     }
     await AccountStore.save(AccountProfile(
-      fullName: name,
-      email: email,
+      fullName: _nameCtrl.text.trim(),
+      email: _emailCtrl.text.trim(),
       phone: _phoneCtrl.text.trim(),
       company: _companyCtrl.text.trim(),
     ));
     if (!mounted) return;
-    setState(() {
-      _error = '';
-      _hasProfile = true;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(s.accountSavedToast)),
-    );
+    setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.strings.accountSavedToast)));
   }
 
-  Future<void> _signOut() async {
+  Future<void> _logout() async {
+    await QrNovaApi.instance.logout();
     await AccountStore.clear();
     if (!mounted) return;
-    _nameCtrl.clear();
-    _emailCtrl.clear();
-    _phoneCtrl.clear();
-    _companyCtrl.clear();
-    setState(() {
-      _hasProfile = false;
-      _error = '';
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(widget.strings.signedOutToast)),
-    );
-  }
-
-  Future<void> _open(String url) async {
-    final ok = await AccountStore.openWeb(url);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(widget.strings.isAr ? 'تعذّر فتح المتصفح على هذا الجهاز.' : 'Could not open browser.'),
-        ),
-      );
-    }
+    _passCtrl.clear();
+    _metrics = const {};
+    _role = 'free_user';
+    setState(() => _error = '');
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
     _emailCtrl.dispose();
+    _passCtrl.dispose();
     _phoneCtrl.dispose();
     _companyCtrl.dispose();
     super.dispose();
@@ -109,6 +153,9 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     final s = widget.strings;
+    final authed = QrNovaApi.instance.isAuthenticated;
+    final isAdmin = ['super_admin', 'admin', 'support_agent'].contains(_role);
+
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -118,167 +165,130 @@ class _AccountScreenState extends State<AccountScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
                 children: [
-                  // Web Cloud Account Card (Real MySQL Login / Register / Dashboard)
-                  GlassSurface(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                gradient: const LinearGradient(colors: [Color(0xFF1455A0), Color(0xFF009688)]),
-                              ),
-                              child: const Icon(Icons.cloud_done_rounded, color: Colors.white, size: 22),
+                  if (!authed)
+                    GlassSurface(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            _isRegisterMode ? s.openRegisterWeb : s.openLoginWeb,
+                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                          ),
+                          const SizedBox(height: 12),
+                          if (_isRegisterMode) ...[
+                            TextField(
+                              controller: _nameCtrl,
+                              decoration: InputDecoration(labelText: s.fullNameLabel, prefixIcon: const Icon(Icons.person_outline_rounded)),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(s.webAccountTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                                  Text(s.webAccountSub, style: Theme.of(context).textTheme.bodySmall),
-                                ],
-                              ),
-                            ),
+                            const SizedBox(height: 12),
                           ],
-                        ),
-                        const SizedBox(height: 14),
-                        FilledButton.icon(
-                          onPressed: () => _open(AccountStore.loginUrl),
-                          icon: const Icon(Icons.login_rounded),
-                          label: Text(s.openLoginWeb),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () => _open(AccountStore.registerUrl),
-                                icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                                label: Text(s.openRegisterWeb, overflow: TextOverflow.ellipsis),
-                              ),
+                          TextField(
+                            controller: _emailCtrl,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: InputDecoration(labelText: s.emailLabel, prefixIcon: const Icon(Icons.email_outlined)),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _passCtrl,
+                            obscureText: true,
+                            decoration: InputDecoration(
+                              labelText: s.isAr ? 'كلمة المرور' : 'Password',
+                              prefixIcon: const Icon(Icons.lock_outline_rounded),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () => _open(AccountStore.dashboardUrl),
-                                icon: const Icon(Icons.dashboard_outlined, size: 18),
-                                label: Text(s.openDashboardWeb, overflow: TextOverflow.ellipsis),
-                              ),
-                            ),
+                          ),
+                          if (_error.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(_error, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w600)),
                           ],
-                        ),
-                        const SizedBox(height: 10),
-                        const Divider(height: 1),
-                        const SizedBox(height: 10),
-                        Text(s.adminConsoleTitle, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton.tonalIcon(
-                                onPressed: () => _open(AccountStore.adminUrl),
-                                icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
-                                label: Text(s.openAdminWeb, overflow: TextOverflow.ellipsis),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () => _open(AccountStore.adminPaymentsUrl),
-                                icon: const Icon(Icons.verified_outlined, size: 18),
-                                label: Text(s.openAdminPaymentsWeb, overflow: TextOverflow.ellipsis),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  // Local In-App Personal Profile Card
-                  GlassSurface(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(s.localProfileTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                        const SizedBox(height: 4),
-                        Text(s.localProfileSub, style: Theme.of(context).textTheme.bodySmall),
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: _nameCtrl,
-                          decoration: InputDecoration(
-                            labelText: s.fullNameLabel,
-                            prefixIcon: const Icon(Icons.person_outline_rounded),
+                          const SizedBox(height: 14),
+                          FilledButton.icon(
+                            onPressed: _busy ? null : _submitAuth,
+                            icon: _busy
+                                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                : Icon(_isRegisterMode ? Icons.person_add_alt_1_rounded : Icons.login_rounded),
+                            label: Text(_isRegisterMode ? s.openRegisterWeb : s.openLoginWeb),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _emailCtrl,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: InputDecoration(
-                            labelText: s.emailLabel,
-                            prefixIcon: const Icon(Icons.email_outlined),
+                          TextButton(
+                            onPressed: () => setState(() => _isRegisterMode = !_isRegisterMode),
+                            child: Text(_isRegisterMode
+                                ? (s.isAr ? 'لديك حساب؟ تسجيل الدخول' : 'Already have an account? Sign in')
+                                : (s.isAr ? 'ليس لديك حساب؟ إنشاء حساب جديد' : 'Create a new account')),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _phoneCtrl,
-                          keyboardType: TextInputType.phone,
-                          decoration: InputDecoration(
-                            labelText: s.phoneLabel,
-                            prefixIcon: const Icon(Icons.phone_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _companyCtrl,
-                          decoration: InputDecoration(
-                            labelText: s.companyLabel,
-                            prefixIcon: const Icon(Icons.business_outlined),
-                          ),
-                        ),
-                        if (_error.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Text(_error, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w600)),
                         ],
-                        const SizedBox(height: 14),
-                        FilledButton.icon(
-                          onPressed: _save,
-                          icon: const Icon(Icons.save_outlined),
-                          label: Text(s.saveProfile),
-                        ),
-                        if (_hasProfile) ...[
+                      ),
+                    )
+                  else ...[
+                    GlassSurface(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.verified_user_rounded, color: Color(0xFF10B981)),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${_nameCtrl.text} ($_role)',
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                                ),
+                              ),
+                              IconButton(onPressed: _refreshMe, icon: const Icon(Icons.refresh_rounded)),
+                            ],
+                          ),
                           const SizedBox(height: 8),
-                          TextButton.icon(
-                            onPressed: _signOut,
+                          Wrap(
+                            spacing: 16,
+                            runSpacing: 8,
+                            children: [
+                              Text('QR: ${_metrics['total_qr'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                              Text('Scans: ${_metrics['total_scans'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                              Text('Barcodes: ${_metrics['total_barcodes'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                          if (isAdmin) ...[
+                            const SizedBox(height: 12),
+                            FilledButton.tonalIcon(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => AdminScreen(strings: s)),
+                              ),
+                              icon: const Icon(Icons.admin_panel_settings_rounded),
+                              label: Text(s.adminConsoleTitle),
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: _logout,
                             icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444)),
-                            label: Text(s.clearProfile, style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w700)),
+                            label: Text(s.clearProfile, style: const TextStyle(color: Color(0xFFEF4444))),
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  GlassSurface(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.verified_user_outlined, color: Color(0xFF10B981), size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(s.privacySummary, style: Theme.of(context).textTheme.bodySmall),
-                        ),
-                      ],
+                    const SizedBox(height: 14),
+                    GlassSurface(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(s.localProfileTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                          const SizedBox(height: 12),
+                          TextField(controller: _nameCtrl, decoration: InputDecoration(labelText: s.fullNameLabel)),
+                          const SizedBox(height: 10),
+                          TextField(controller: _phoneCtrl, decoration: InputDecoration(labelText: s.phoneLabel)),
+                          const SizedBox(height: 10),
+                          TextField(controller: _companyCtrl, decoration: InputDecoration(labelText: s.companyLabel)),
+                          if (_error.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(_error, style: const TextStyle(color: Color(0xFFEF4444))),
+                          ],
+                          const SizedBox(height: 12),
+                          FilledButton(onPressed: _busy ? null : _saveProfile, child: Text(s.saveProfile)),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
       ),

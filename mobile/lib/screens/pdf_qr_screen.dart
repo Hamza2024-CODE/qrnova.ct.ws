@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../l10n/strings.dart';
 import '../services/account_store.dart';
 import '../services/history_store.dart';
+import '../services/qrnova_api.dart';
 import '../utils/export_helper.dart';
 import '../widgets/glass_ui.dart';
 
@@ -134,6 +135,46 @@ class _PdfQrScreenState extends State<PdfQrScreen> {
               : 'Could not open file picker on this device.';
         });
       }
+    }
+  }
+
+  Future<void> _uploadPickedFileToApi() async {
+    final f = _pickedFile;
+    if (f == null || f.path.isEmpty || _exporting) return;
+    await QrNovaApi.instance.init();
+    if (!QrNovaApi.instance.isAuthenticated) {
+      setState(() {
+        _error = widget.strings.isAr
+            ? 'سجّل الدخول من تبويب الحساب أولاً لرفع ملف PDF مباشرةً عبر API.'
+            : 'Please sign in from the Account tab first to upload PDF directly via API.';
+      });
+      return;
+    }
+    setState(() {
+      _exporting = true;
+      _error = '';
+    });
+    final fgHex = '#${_fgColor.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
+    final res = await QrNovaApi.instance.uploadPdfQr(
+      filePath: f.path,
+      fileName: f.name,
+      title: _titleCtrl.text.trim(),
+      fg: fgHex,
+    );
+    if (!mounted) return;
+    if (res.ok && res.data['pdf_url'] != null) {
+      final url = res.data['pdf_url'].toString();
+      _urlCtrl.text = url;
+      setState(() {
+        _exporting = false;
+        _encoded = url;
+      });
+      await _saveQr();
+    } else {
+      setState(() {
+        _exporting = false;
+        _error = res.error;
+      });
     }
   }
 
@@ -315,6 +356,11 @@ class _PdfQrScreenState extends State<PdfQrScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
+                          FilledButton.icon(
+                            onPressed: _exporting ? null : _uploadPickedFileToApi,
+                            icon: const Icon(Icons.cloud_upload_rounded, size: 18),
+                            label: Text(s.isAr ? 'رفع مباشر عبر API وتوليد QR' : 'Upload via API'),
+                          ),
                           FilledButton.tonalIcon(
                             onPressed: _savePickedFileToHistory,
                             icon: const Icon(Icons.bookmark_add_outlined, size: 18),

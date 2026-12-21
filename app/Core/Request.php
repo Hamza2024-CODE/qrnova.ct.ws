@@ -70,8 +70,23 @@ final class Request
         if (isset($_SERVER['CONTENT_TYPE'])) {
             $headers['content-type'] = (string) $_SERVER['CONTENT_TYPE'];
         }
+        if (!isset($headers['authorization']) && isset($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+            $headers['authorization'] = (string) $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+        }
 
-        return new self($method, $parsedPath, $_GET, $_POST, $headers, $_COOKIE, $_SERVER);
+        $body = $_POST;
+        $contentType = strtolower($headers['content-type'] ?? '');
+        if ($method !== 'GET' && strpos($contentType, 'application/json') !== false) {
+            $raw = file_get_contents('php://input');
+            if (is_string($raw) && $raw !== '') {
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded)) {
+                    $body = $decoded;
+                }
+            }
+        }
+
+        return new self($method, $parsedPath, $_GET, $body, $headers, $_COOKIE, $_SERVER);
     }
 
     public function method(): string

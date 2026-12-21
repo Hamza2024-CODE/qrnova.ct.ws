@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Application;
 use App\Core\Autoloader;
 use App\Middleware\AdminAuthMiddleware;
+use App\Middleware\ApiAuthMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Middleware\GuestMiddleware;
@@ -33,6 +34,7 @@ return static function (bool $memorySession = false) use ($basePath): Applicatio
     $app->registerMiddleware('role', RoleMiddleware::class);
     $app->registerMiddleware('permission', PermissionMiddleware::class);
     $app->registerMiddleware('admin_auth', AdminAuthMiddleware::class);
+    $app->registerMiddleware('api_auth', ApiAuthMiddleware::class);
 
     $app->addGlobalMiddleware('security_headers');
     $app->addGlobalMiddleware('locale');
@@ -40,6 +42,7 @@ return static function (bool $memorySession = false) use ($basePath): Applicatio
     $app->loadRoutes($basePath . '/routes/web.php');
     $app->loadRoutes($basePath . '/routes/user.php');
     $app->loadRoutes($basePath . '/routes/admin.php');
+    $app->loadRoutes($basePath . '/routes/api.php');
 
     return $app;
 };

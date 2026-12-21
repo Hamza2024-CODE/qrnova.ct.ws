@@ -531,4 +531,66 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         }
         $t->assertTrue($checked >= 35, "Expected >= 35 controller routes, checked {$checked}.");
     });
+
+    $t->test('REST API v1 supports Bearer auth, QR/Barcode CRUD, billing, admin RBAC, and logout revocation', static function (TestRunner $t) use ($createSeededApp): void {
+        $app = $createSeededApp();
+
+        // 1. Register via API
+        $reg = $app->handle(new Request('POST', '/api/v1/auth/register', [], [
+            'full_name' => 'Mobile User',
+            'email' => 'mobile@qrnova.dz',
+            'password' => 'StrongPass9',
+            'locale' => 'ar',
+        ], ['Accept' => 'application/json']));
+        $t->assertSame(201, $reg->statusCode());
+        $regJson = json_decode($reg->content(), true);
+        $token = (string) ($regJson['token'] ?? '');
+        $t->assertTrue(strpos($token, 'qnr_') === 0, 'Bearer token must start with qnr_.');
+
+        $authHdr = ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'];
+
+        // 2. Unauthorized without token
+        $unauth = $app->handle(new Request('GET', '/api/v1/me', [], [], ['Accept' => 'application/json']));
+        $t->assertSame(401, $unauth->statusCode());
+
+        // 3. Profile & metrics
+        $me = $app->handle(new Request('GET', '/api/v1/me', [], [], $authHdr));
+        $t->assertSame(200, $me->statusCode());
+        $meJson = json_decode($me->content(), true);
+        $t->assertSame('mobile@qrnova.dz', $meJson['user']['email'] ?? null);
+
+        // 4. Create QR via API
+        $qrCreate = $app->handle(new Request('POST', '/api/v1/qr', [], [
+            'type' => 'url',
+            'title' => 'API QR',
+            'url' => 'https://qrnova.dz',
+        ], $authHdr));
+        $t->assertSame(201, $qrCreate->statusCode());
+        $qrJson = json_decode($qrCreate->content(), true);
+        $t->assertTrue(!empty($qrJson['uuid']));
+
+        // 5. Create Barcode via API
+        $bcCreate = $app->handle(new Request('POST', '/api/v1/barcodes', [], [
+            'format' => 'EAN-13',
+            'title' => 'Product',
+            'payload' => '590123412345',
+        ], $authHdr));
+        $t->assertSame(201, $bcCreate->statusCode());
+
+        // 6. Regular user blocked from Admin API
+        $adminBlock = $app->handle(new Request('GET', '/api/v1/admin/overview', [], [], $authHdr));
+        $t->assertSame(403, $adminBlock->statusCode());
+
+        // 7. Billing endpoint returns plans
+        $bill = $app->handle(new Request('GET', '/api/v1/billing', [], [], $authHdr));
+        $t->assertSame(200, $bill->statusCode());
+        $billJson = json_decode($bill->content(), true);
+        $t->assertTrue(count($billJson['plans'] ?? []) >= 3);
+
+        // 8. Logout revokes Bearer token
+        $out = $app->handle(new Request('POST', '/api/v1/auth/logout', [], [], $authHdr));
+        $t->assertSame(200, $out->statusCode());
+        $afterLogout = $app->handle(new Request('GET', '/api/v1/me', [], [], $authHdr));
+        $t->assertSame(401, $afterLogout->statusCode());
+    });
 };
