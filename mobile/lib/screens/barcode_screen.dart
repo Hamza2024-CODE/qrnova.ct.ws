@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
+import '../widgets/glass_ui.dart';
 
 class BarcodeScreen extends StatefulWidget {
   const BarcodeScreen({super.key, required this.strings});
@@ -57,38 +58,44 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 108),
       children: [
-        Text(widget.strings.barcodeHint),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          initialValue: _format,
-          decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder()),
-          items: const [
-            DropdownMenuItem(value: 'EAN-13', child: Text('EAN-13')),
-            DropdownMenuItem(value: 'EAN-8', child: Text('EAN-8')),
-            DropdownMenuItem(value: 'UPC-A', child: Text('UPC-A')),
-            DropdownMenuItem(value: 'Code 128', child: Text('Code 128')),
-            DropdownMenuItem(value: 'Code 39', child: Text('Code 39')),
-          ],
-          onChanged: (v) {
-            if (v != null) setState(() => _format = v);
-          },
+        GlassSurface(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(widget.strings.barcodeHint, style: Theme.of(context).textTheme.bodyMedium),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                initialValue: _format,
+                decoration: const InputDecoration(labelText: 'Format'),
+                items: const [
+                  DropdownMenuItem(value: 'EAN-13', child: Text('EAN-13')),
+                  DropdownMenuItem(value: 'EAN-8', child: Text('EAN-8')),
+                  DropdownMenuItem(value: 'UPC-A', child: Text('UPC-A')),
+                  DropdownMenuItem(value: 'Code 128', child: Text('Code 128')),
+                  DropdownMenuItem(value: 'Code 39', child: Text('Code 39')),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _format = v);
+                },
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _controller,
+                decoration: const InputDecoration(labelText: 'Barcode Digits / Text'),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: _validate, child: const Text('Validate & Calculate Check Digit')),
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _controller,
-          decoration: const InputDecoration(labelText: 'Barcode Digits / Text', border: OutlineInputBorder()),
-        ),
-        const SizedBox(height: 12),
-        FilledButton(onPressed: _validate, child: const Text('Validate & Calculate Check Digit')),
         if (_result.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: SelectableText(_result, style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
+          const SizedBox(height: 14),
+          GlassSurface(
+            padding: const EdgeInsets.all(16),
+            child: SelectableText(_result, style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
         ],
       ],

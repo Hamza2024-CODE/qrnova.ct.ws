@@ -43,7 +43,14 @@ class AppStrings {
       );
   String get language => _pick('اللغة', 'Langue', 'Language');
   String get darkMode => _pick('الوضع الداكن', 'Mode sombre', 'Dark Mode');
-  String get apiStatus => _pick('فحص توافق الخادم', 'Tester le serveur', 'Test Server Compatibility');
+  String get profileSubtitle => _pick('الإعدادات والتفضيلات الشخصية', 'Préférences et paramètres', 'Personal preferences & settings');
+  String get privacyTitle => _pick('الخصوصية والأمان', 'Confidentialité et sécurité', 'Privacy & Security');
+  String get privacySummary => _pick(
+        'لا يطلب QRNova أبداً كلمة مرور بريدي موب أو رمز OTP.',
+        'QRNova ne demande jamais votre mot de passe ou OTP BaridiMob.',
+        'QRNova never asks for your BaridiMob password or OTP.',
+      );
+  String get aboutTitle => _pick('حول التطبيق', 'À propos', 'About QRNova');
 
   String _pick(String ar, String fr, String en) {
     if (code == 'ar') return ar;

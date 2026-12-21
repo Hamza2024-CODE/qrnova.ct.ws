@@ -6,6 +6,7 @@ import 'screens/billing_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/qr_generator_screen.dart';
 import 'screens/qr_scanner_screen.dart';
+import 'widgets/glass_ui.dart';
 
 void main() {
   runApp(const QRNovaApp());
@@ -22,17 +23,52 @@ class _QRNovaAppState extends State<QRNovaApp> {
   Locale _locale = const Locale('ar');
   ThemeMode _themeMode = ThemeMode.light;
 
+  ThemeData _buildTheme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: isDark ? const Color(0xFF3B82F6) : const Color(0xFF1455A0),
+      brightness: brightness,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: Colors.transparent,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.72),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: isDark ? Colors.white24 : const Color(0xFFD0E2FA)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: isDark ? Colors.white24 : const Color(0xFFD0E2FA)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFF2878D0), width: 1.6),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(50),
+          backgroundColor: const Color(0xFF1455A0),
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final lightScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF1455A0),
-      brightness: Brightness.light,
-    );
-    final darkScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF3B82F6),
-      brightness: Brightness.dark,
-    );
-
     return MaterialApp(
       title: 'QRNova',
       debugShowCheckedModeBanner: false,
@@ -43,8 +79,8 @@ class _QRNovaAppState extends State<QRNovaApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(useMaterial3: true, colorScheme: lightScheme),
-      darkTheme: ThemeData(useMaterial3: true, colorScheme: darkScheme),
+      theme: _buildTheme(Brightness.light),
+      darkTheme: _buildTheme(Brightness.dark),
       themeMode: _themeMode,
       home: QRNovaHomeShell(
         strings: AppStrings(_locale.languageCode),
@@ -95,27 +131,30 @@ class _QRNovaHomeShellState extends State<QRNovaHomeShell> {
       ),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(s.heroTitle),
-        actions: [
-          IconButton(
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: widget.onToggleTheme,
-          ),
-        ],
-      ),
-      body: pages[_index],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.qr_code_2), label: s.navQr),
-          NavigationDestination(icon: const Icon(Icons.qr_code_scanner), label: s.navScan),
-          NavigationDestination(icon: const Icon(Icons.view_week), label: s.navBarcode),
-          NavigationDestination(icon: const Icon(Icons.credit_card), label: s.navBilling),
-          NavigationDestination(icon: const Icon(Icons.person), label: s.navProfile),
-        ],
+    return GlassBackdrop(
+      child: Scaffold(
+        extendBody: true,
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(s.appTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
+          actions: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: IconButton.filledTonal(
+                icon: Icon(widget.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
+                onPressed: widget.onToggleTheme,
+              ),
+            ),
+          ],
+        ),
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          child: KeyedSubtree(key: ValueKey(_index), child: pages[_index]),
+        ),
+        bottomNavigationBar: FloatingPillNavBar(
+          selectedIndex: _index,
+          onSelect: (i) => setState(() => _index = i),
+        ),
       ),
     );
   }
