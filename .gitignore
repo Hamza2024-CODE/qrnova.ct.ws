@@ -29,6 +29,9 @@
 *.jks
 *.keystore
 
+# Deployment upload bundles (contain no secrets, generated locally)
+/deploy/*.zip
+
 # IDE & OS
 .vscode/
 .idea/

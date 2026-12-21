@@ -2,8 +2,8 @@
     RewriteEngine On
 
     # Block direct HTTP access to sensitive directories and files
-    RewriteRule ^(app|bootstrap|config|database|docs|resources|routes|storage|tests)(/|$) - [F,L,NC]
-    RewriteRule ^(\.env|\.env\.example|\.gitignore|README\.md|composer\.(json|lock))$ - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|deploy|docs|mobile|resources|routes|storage|tests|\.git)(/|$) - [F,L,NC]
+    RewriteRule ^(\.env|\.env\..*|\.gitignore|README\.md|composer\.(json|lock))$ - [F,L,NC]
 
     # Route remaining requests into public/ when deployed at domain root
     RewriteCond %{REQUEST_URI} !^/public/
