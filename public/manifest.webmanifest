@@ -1,0 +1,21 @@
+{
+  "name": "QRNova — QR & Barcode SaaS",
+  "short_name": "QRNova",
+  "description": "Professional QR Code & Barcode Generator with Arabic, French, and English support.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F8FF",
+  "theme_color": "#1455A0",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "assets/icons/qrnova-icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    plugins.withId("com.android.library") {
+        extensions.configure("android") { ext ->
+            ext.ndkVersion = "27.1.12297006"
+        }
+    }
+    plugins.withId("com.android.application") {
+        extensions.configure("android") { ext ->
+            ext.ndkVersion = "27.1.12297006"
+        }
+    }
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}

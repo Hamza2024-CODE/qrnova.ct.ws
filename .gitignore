@@ -1,0 +1,36 @@
+# Environment & Secrets
+.env
+.env.local
+.env.production
+
+# Runtime Storage
+/storage/logs/*.log
+/storage/cache/*
+/storage/temporary/*
+!/storage/logs/.gitkeep
+!/storage/cache/.gitkeep
+!/storage/temporary/.gitkeep
+
+# Local Uploads (never deployed to InfinityFree)
+/storage/private_uploads/*
+
+# Flutter / Android Build Artifacts & Local SDK Paths
+/mobile/build/
+/mobile/.dart_tool/
+/mobile/.packages
+/mobile/.flutter-plugins*
+/mobile/android/.gradle/
+/mobile/android/local.properties
+/mobile/android/captures/
+/mobile/android/**/build/
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
