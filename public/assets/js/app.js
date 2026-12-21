@@ -76,26 +76,31 @@
             }
             var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
             var sizeMb = file.size / 1048576;
+            var msgInvalid = dropzone.getAttribute('data-msg-invalid') || 'Invalid file type. Only PDF documents are allowed.';
+            var msgLarge = dropzone.getAttribute('data-msg-large') || ('File is too large (' + sizeMb.toFixed(1) + ' MB). Max allowed: ' + maxMb + ' MB.');
+            var msgLocalOk = dropzone.getAttribute('data-msg-local-ok') || 'Valid PDF selected. Paste its link below to generate your QR code.';
+            var msgReady = dropzone.getAttribute('data-msg-ready') || 'Ready to upload:';
+
             if (!isPdf) {
                 pdfStatus.classList.add('is-error');
-                pdfStatus.textContent = 'Invalid file type. Only PDF documents are allowed.';
+                pdfStatus.textContent = msgInvalid;
                 pdfInput.value = '';
                 return;
             }
             if (sizeMb > maxMb) {
                 pdfStatus.classList.add('is-error');
-                pdfStatus.textContent = 'File is too large (' + sizeMb.toFixed(1) + ' MB). Max allowed: ' + maxMb + ' MB.';
+                pdfStatus.textContent = msgLarge;
                 pdfInput.value = '';
                 return;
             }
+            var titleInput = document.getElementById(localOnly ? 'pdf-link-title' : 'pdf-up-title');
+            if (titleInput && !titleInput.value) {
+                titleInput.value = file.name.replace(/\.pdf$/i, '');
+            }
             if (localOnly) {
-                pdfStatus.textContent = 'Valid PDF: ' + file.name + ' (' + sizeMb.toFixed(2) + ' MB). Direct upload is disabled on InfinityFree — paste its Google Drive / HTTPS link below.';
+                pdfStatus.textContent = file.name + ' (' + sizeMb.toFixed(2) + ' MB) — ' + msgLocalOk;
             } else {
-                pdfStatus.textContent = 'Ready to upload: ' + file.name + ' (' + sizeMb.toFixed(2) + ' MB)';
-                var titleInput = document.getElementById('pdf-up-title');
-                if (titleInput && !titleInput.value) {
-                    titleInput.value = file.name.replace(/\.pdf$/i, '');
-                }
+                pdfStatus.textContent = msgReady + ' ' + file.name + ' (' + sizeMb.toFixed(2) + ' MB)';
             }
         }
 

@@ -74,9 +74,13 @@ $isFr = $translator->locale() === 'fr';
                 </button>
             </form>
         <?php else: ?>
-            <!-- Honest InfinityFree-Compliant Mode: Local Validation Dropzone + Working Link->QR -->
+            <!-- Clean End-User PDF Validation Dropzone + Cloud Link->QR (never fakes uploads) -->
             <div class="qn-card">
-                <div class="qn-dropzone" id="qn-pdf-dropzone" data-max-mb="50" data-local-only="1">
+                <div class="qn-dropzone" id="qn-pdf-dropzone" data-max-mb="50" data-local-only="1"
+                     data-msg-invalid="<?= e($isAr ? 'نوع الملف غير صالح. يرجى اختيار ملف PDF فقط.' : ($isFr ? 'Type de fichier invalide. PDF uniquement.' : 'Invalid file type. Only PDF documents are allowed.')) ?>"
+                     data-msg-large="<?= e($isAr ? 'حجم الملف يتجاوز الحد الأقصى المسموح به (50 ميجابايت).' : ($isFr ? 'Fichier trop volumineux (max : 50 Mo).' : 'File exceeds the 50 MB maximum limit.')) ?>"
+                     data-msg-local-ok="<?= e($isAr ? 'ملف PDF صالح وجاهز! الصق رابطه السحابي (Google Drive / Dropbox / OneDrive / HTTPS) بالأسفل لتوليد رمز QR فوراً.' : ($isFr ? 'PDF valide ! Collez son lien (Google Drive / Dropbox / OneDrive / HTTPS) ci-dessous pour générer le QR Code.' : 'Valid PDF selected! Paste its cloud link (Google Drive / Dropbox / OneDrive / HTTPS) below to generate your QR code.')) ?>"
+                     data-msg-ready="<?= e($isAr ? 'جاهز للرفع:' : ($isFr ? 'Prêt :' : 'Ready to upload:')) ?>">
                     <input type="file" id="qn-pdf-file" accept="application/pdf,.pdf" hidden>
                     <span class="qn-dropzone__icon"><?= Icon::svg('file', 34) ?></span>
                     <strong class="qn-dropzone__title">
@@ -88,20 +92,9 @@ $isFr = $translator->locale() === 'fr';
                             : ($isFr ? 'ou parcourez votre appareil (max : 50 Mo)' : 'or browse from your device (max: 50 MB)') ?>
                     </span>
                     <label for="qn-pdf-file" class="qn-btn qn-btn--outline qn-btn--sm" style="margin-top:10px; cursor:pointer;">
-                        <?= Icon::svg('folder', 15) ?> <?= $isAr ? 'اختيار ملف PDF لفحصه' : 'Browse PDF to validate' ?>
+                        <?= Icon::svg('folder', 15) ?> <?= $isAr ? 'اختيار ملف PDF' : ($isFr ? 'Choisir un PDF' : 'Browse PDF') ?>
                     </label>
                     <span class="qn-dropzone__status" id="qn-pdf-status"></span>
-                </div>
-
-                <div class="qn-alert qn-alert--info qn-mt-16 qn-mb-0">
-                    <strong class="qn-alert__title">
-                        <?= $isAr ? 'ملاحظة الاستضافة الحالية (InfinityFree)' : 'Current Hosting Policy (InfinityFree)' ?>
-                    </strong>
-                    <p class="qn-alert__body">
-                        <?= $isAr
-                            ? 'تمنع استضافة InfinityFree استضافة ومشاركة الملفات وتحدد حجم الملف بـ 10 ميجابايت. ارفع ملف PDF على Google Drive أو Dropbox أو OneDrive ثم الصق رابطه بالأسفل لتحويله فوراً إلى رمز QR احترافي.'
-                            : 'InfinityFree prohibits file hosting/sharing and caps file size at 10 MB. Upload your PDF to Google Drive, Dropbox, or OneDrive, then paste its link below to generate an instant printable QR code. Direct 50 MB uploads activate automatically on compatible cloud hosting.' ?>
-                    </p>
                 </div>
             </div>
         <?php endif; ?>
@@ -116,18 +109,18 @@ $isFr = $translator->locale() === 'fr';
                 <label class="qn-label" for="pdf-link-url"><?= $isAr ? 'رابط ملف PDF (Google Drive / Dropbox / OneDrive / HTTPS)' : 'PDF URL (Google Drive / Dropbox / OneDrive / HTTPS)' ?></label>
                 <input id="pdf-link-url" name="pdf_url" class="qn-input" type="url" required placeholder="https://drive.google.com/file/d/.../view">
             </div>
-            <div class="qn-form-row">
+            <div class="qn-form-row" style="grid-template-columns: minmax(140px, 1.4fr) minmax(120px, 1fr) 92px;">
                 <div class="qn-form-group">
-                    <label class="qn-label" for="pdf-link-title"><?= $isAr ? 'عنوان الرمز' : 'Title' ?></label>
+                    <label class="qn-label" for="pdf-link-title"><?= $isAr ? 'عنوان الرمز' : ($isFr ? 'Titre' : 'Title') ?></label>
                     <input id="pdf-link-title" name="title" class="qn-input" type="text" required placeholder="<?= $isAr ? 'قائمة الطعام / كتالوج' : 'Restaurant Menu / Catalog' ?>">
                 </div>
                 <div class="qn-form-group">
-                    <label class="qn-label" for="pdf-link-frame"><?= $isAr ? 'نص الإطار' : 'Frame CTA' ?></label>
+                    <label class="qn-label" for="pdf-link-frame"><?= $isAr ? 'نص الإطار' : ($isFr ? 'Texte du cadre' : 'Frame CTA') ?></label>
                     <input id="pdf-link-frame" name="frame" class="qn-input" type="text" maxlength="28" value="SCAN PDF">
                 </div>
                 <div class="qn-form-group">
-                    <label class="qn-label" for="pdf-link-fg"><?= $isAr ? 'اللون' : 'Color' ?></label>
-                    <input id="pdf-link-fg" name="fg" class="qn-input" type="color" value="#1455A0">
+                    <label class="qn-label" for="pdf-link-fg"><?= $isAr ? 'اللون' : ($isFr ? 'Couleur' : 'Color') ?></label>
+                    <input id="pdf-link-fg" name="fg" class="qn-input" style="padding:4px 6px; cursor:pointer;" type="color" value="#1455A0">
                 </div>
             </div>
             <label class="qn-checkbox qn-mb-16">
