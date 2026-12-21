@@ -26,24 +26,24 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
     <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="apple-touch-icon" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="manifest" href="<?= e($manifestUrl) ?>">
-    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=2">
+    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=3">
 </head>
 <body class="qn-body">
+    <div class="qn-scroll-progress" id="qn-scroll-progress" aria-hidden="true"></div>
     <div class="qn-header-wrap">
-        <header class="qn-header">
+        <header class="qn-header" id="qn-header">
             <div class="qn-header__inner">
                 <a href="<?= e($router->route('home')) ?>" class="qn-brand">
-                    <span class="qn-brand__mark"><?= Icon::svg('qr', 20) ?></span>
+                    <span class="qn-brand__mark"><?= Icon::svg('qr', 19) ?></span>
                     <span class="qn-brand__text"><?= e($translator->trans('app.name')) ?></span>
                 </a>
 
                 <nav class="qn-nav" aria-label="Main navigation">
                     <a href="<?= e($router->route('home')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_home')) ?></a>
                     <a href="<?= e($router->route('page.features')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_features')) ?></a>
-                    <a href="<?= e($router->route('pricing')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_pricing')) ?></a>
-                    <a href="<?= e($router->route('download')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_download')) ?></a>
-                    <a href="<?= e($router->route('developer')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_developer')) ?></a>
-                    <a href="<?= e($router->route('page.faq')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_faq')) ?></a>
+                    <a href="<?= e($router->route('pricing')) ?>" class="qn-nav__link"><?= e($currentLocale === 'ar' ? 'الخطط' : $translator->trans('site.nav_pricing')) ?></a>
+                    <a href="<?= e($router->route('download')) ?>" class="qn-nav__link"><?= e($currentLocale === 'ar' ? 'التطبيق' : ($currentLocale === 'fr' ? 'App' : 'App')) ?></a>
+                    <a href="<?= e($router->route('developer')) ?>" class="qn-nav__link"><?= e($currentLocale === 'ar' ? 'المطور' : ($currentLocale === 'fr' ? 'Développeur' : 'Developer')) ?></a>
                     <a href="<?= e($router->route('contact')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_contact')) ?></a>
                 </nav>
 
@@ -55,10 +55,10 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
                                hreflang="<?= e($code) ?>"><?= e(strtoupper($code)) ?></a>
                         <?php endforeach; ?>
                     </div>
-                    <button type="button" class="qn-btn qn-btn--outline qn-btn--sm" id="qn-theme-toggle" style="padding-inline:10px;" aria-label="<?= e($translator->trans('app.theme_toggle')) ?>">
+                    <button type="button" class="qn-btn qn-btn--outline qn-btn--sm qn-icon-btn" id="qn-theme-toggle" aria-label="<?= e($translator->trans('app.theme_toggle')) ?>">
                         <?= Icon::svg('moon', 16) ?>
                     </button>
-                    <div class="qn-header__desktop-cta qn-actions-inline">
+                    <div class="qn-header__desktop-cta">
                         <?php if ($session->has('auth_user_id')): ?>
                             <a href="<?= e($router->route('dashboard.home')) ?>" class="qn-btn qn-btn--primary qn-btn--sm"><?= e($translator->trans('site.nav_dashboard')) ?></a>
                         <?php else: ?>
@@ -66,7 +66,7 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
                             <a href="<?= e($router->route('register')) ?>" class="qn-btn qn-btn--primary qn-btn--sm"><?= e($translator->trans('site.nav_register')) ?></a>
                         <?php endif; ?>
                     </div>
-                    <button type="button" class="qn-btn qn-btn--outline qn-btn--sm qn-nav-toggle" id="qn-nav-toggle" aria-expanded="false" aria-label="Menu" style="padding-inline:10px;">
+                    <button type="button" class="qn-btn qn-btn--outline qn-btn--sm qn-nav-toggle qn-icon-btn" id="qn-nav-toggle" aria-expanded="false" aria-label="Menu">
                         <?= Icon::svg('menu', 18) ?>
                     </button>
                 </div>
@@ -142,6 +142,6 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
         </div>
     </footer>
 
-    <script src="<?= e(Url::asset('js/app.js', $basePath)) ?>?v=2" defer></script>
+    <script src="<?= e(Url::asset('js/app.js', $basePath)) ?>?v=3" defer></script>
 </body>
 </html>

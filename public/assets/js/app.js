@@ -167,6 +167,71 @@
         }
     }
 
+    // Contact page quick topic chips
+    var topicWrap = document.getElementById('qn-contact-topics');
+    var subjectField = document.getElementById('c-subject');
+    if (topicWrap && subjectField) {
+        topicWrap.querySelectorAll('.qn-topic-chip').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                topicWrap.querySelectorAll('.qn-topic-chip').forEach(function (c) { c.classList.remove('is-active'); });
+                chip.classList.add('is-active');
+                subjectField.value = chip.getAttribute('data-topic') || '';
+                subjectField.focus();
+            });
+        });
+    }
+
+    // Scroll Progress Bar + Sticky Glass Navbar Elevation
+    var progressBar = document.getElementById('qn-scroll-progress');
+    var headerEl = document.getElementById('qn-header');
+    if (progressBar || headerEl) {
+        var onScroll = function () {
+            var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+            if (headerEl) {
+                headerEl.classList.toggle('is-scrolled', scrollTop > 18);
+            }
+            if (progressBar) {
+                var docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                var pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+                progressBar.style.width = pct.toFixed(1) + '%';
+            }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+
+    // Smooth Scroll Reveal Animations (with IntersectionObserver + safe fallback)
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced && document.querySelector('.qn-main')) {
+        var revealTargets = document.querySelectorAll('.qn-main .qn-hero, .qn-main .qn-dev-hero, .qn-main .qn-section, .qn-main .qn-card, .qn-main .qn-cat-tile, .qn-main .qn-cta-band, .qn-main .qn-table-wrap');
+        if ('IntersectionObserver' in window && revealTargets.length > 0) {
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+            revealTargets.forEach(function (el, idx) {
+                el.classList.add('qn-reveal');
+                el.style.setProperty('--qn-delay', ((idx % 4) * 65) + 'ms');
+                var rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.95) {
+                    el.classList.add('is-visible');
+                } else {
+                    observer.observe(el);
+                }
+            });
+
+            // Safety net: ensure no element remains invisible after fast scroll or unusual viewport height
+            setTimeout(function () {
+                revealTargets.forEach(function (el) { el.classList.add('is-visible'); });
+            }, 1800);
+        }
+    }
+
     // PWA Install Prompt handler on /download page
     var deferredInstallPrompt = null;
     var pwaInstallBtn = document.getElementById('qn-pwa-install');

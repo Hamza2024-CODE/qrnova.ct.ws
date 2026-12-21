@@ -16,7 +16,7 @@ $basePath = (string) $config->get('app.base_path', '');
     <meta name="theme-color" content="#1455A0">
     <title><?= e($title ?? 'QRNova') ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
-    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>">
+    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=3">
 </head>
 <body class="qn-body qn-body--centered">
     <main class="qn-auth-shell">

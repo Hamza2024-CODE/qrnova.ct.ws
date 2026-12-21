@@ -24,7 +24,7 @@ $isAdmin = in_array((string) $session->get('auth_user_role', ''), ['super_admin'
     <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="apple-touch-icon" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="manifest" href="<?= e(Url::to('manifest.webmanifest', $basePath)) ?>">
-    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>">
+    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=3">
 </head>
 <body class="qn-body">
 <div class="qn-shell">
@@ -98,6 +98,6 @@ $isAdmin = in_array((string) $session->get('auth_user_role', ''), ['super_admin'
     <a href="<?= e($router->route('dashboard.billing')) ?>"><?= Icon::svg('credit-card', 18) ?><span>Plans</span></a>
     <a href="<?= e($router->route('dashboard.profile')) ?>"><?= Icon::svg('user', 18) ?><span>Profile</span></a>
 </nav>
-<script src="<?= e(Url::asset('js/app.js', $basePath)) ?>" defer></script>
+<script src="<?= e(Url::asset('js/app.js', $basePath)) ?>?v=3" defer></script>
 </body>
 </html>

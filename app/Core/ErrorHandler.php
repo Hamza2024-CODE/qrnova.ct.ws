@@ -45,13 +45,19 @@ final class ErrorHandler
         $message = $this->resolveMessage($exception, $status);
 
         if ($status >= 500) {
-            $this->logger->error($exception->getMessage(), [
+            $context = [
                 'exception' => get_class($exception),
                 'file' => $exception->getFile(),
                 'line' => $exception->getLine(),
                 'path' => $request->path(),
                 'method' => $request->method(),
-            ]);
+            ];
+            $prev = $exception->getPrevious();
+            if ($prev !== null) {
+                $context['cause_class'] = get_class($prev);
+                $context['cause'] = $prev->getMessage();
+            }
+            $this->logger->error($exception->getMessage(), $context);
         } else {
             $this->logger->warning($exception->getMessage(), [
                 'status' => $status,

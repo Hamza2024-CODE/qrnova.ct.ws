@@ -54,10 +54,20 @@ final class Database
                 $username = (string) ($this->config['username'] ?? '');
                 $password = (string) ($this->config['password'] ?? '');
 
+                if ($dbname === '' || $username === '') {
+                    throw new DatabaseException('Database configuration is missing (DB_DATABASE or DB_USERNAME in .env).', 500);
+                }
+
                 $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $dbname, $charset);
                 $this->pdo = new PDO($dsn, $username, $password, $options);
-                $this->pdo->exec("SET time_zone = '+00:00'");
+                try {
+                    $this->pdo->exec("SET time_zone = '+00:00'");
+                } catch (PDOException $ignored) {
+                    // Some shared MySQL hosts restrict session time_zone writes; app already operates in UTC via PHP.
+                }
             }
+        } catch (DatabaseException $e) {
+            throw $e;
         } catch (PDOException $e) {
             throw new DatabaseException('Database connection failed.', 500, $e);
         }

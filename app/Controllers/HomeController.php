@@ -238,17 +238,27 @@ final class HomeController extends BaseController
     {
         $success = $this->app->session()->getFlash('success');
         $error = $this->app->session()->getFlash('error');
+        $contactEmail = 'boubakarseddikh@gmail.com';
+        try {
+            $configured = trim((string) (new SystemRepository($this->app->database()))->getSetting('contact_email', ''));
+            if ($configured !== '' && strpos($configured, '.example') === false) {
+                $contactEmail = $configured;
+            }
+        } catch (\Throwable $ignored) {
+        }
 
         return $this->render('public/contact', [
             'title' => $this->trans('site.contact_title') . ' — QRNova',
             'success' => $success,
             'error' => $error,
+            'contactEmail' => $contactEmail,
         ], 'layouts/public');
     }
 
     /** @param array<string, string> $params */
     public function submitContact(Request $request, array $params = []): Response
     {
+        $locale = $this->app->translator()->locale();
         $validator = Validator::make($request->all(), [
             'full_name' => 'required|min:2|max:150',
             'email' => 'required|email|max:191',
@@ -257,18 +267,36 @@ final class HomeController extends BaseController
         ]);
 
         if ($validator->fails()) {
-            $this->app->session()->flash('error', 'Please fill in all contact fields with valid information.');
+            $msg = $locale === 'ar'
+                ? 'يرجى تعبئة جميع الحقول بشكل صحيح (الرسالة 10 أحرف على الأقل).'
+                : ($locale === 'fr'
+                    ? 'Veuillez remplir tous les champs valides (message de 10 caractères minimum).'
+                    : 'Please fill in all contact fields with valid information (10+ characters for message).');
+            $this->app->session()->flash('error', $msg);
             return $this->redirectToRoute('contact');
         }
 
-        $data = $validator->validated();
-        (new SystemRepository($this->app->database()))->saveContactMessage(
-            (string) $data['full_name'],
-            (string) $data['email'],
-            (string) $data['subject'],
-            (string) $data['message'],
-            $this->app->translator()->locale()
-        );
+        try {
+            $data = $validator->validated();
+            (new SystemRepository($this->app->database()))->saveContactMessage(
+                (string) $data['full_name'],
+                (string) $data['email'],
+                (string) $data['subject'],
+                (string) $data['message'],
+                $locale
+            );
+        } catch (\Throwable $e) {
+            $this->app->logger()->error('Contact form DB save failed: ' . $e->getMessage(), [
+                'cause' => $e->getPrevious() !== null ? $e->getPrevious()->getMessage() : null,
+            ]);
+            $errMsg = $locale === 'ar'
+                ? 'تعذّر حفظ الرسالة حالياً. يمكنك مراسلتنا مباشرةً عبر البريد الإلكتروني الظاهر بجانب النموذج.'
+                : ($locale === 'fr'
+                    ? 'Impossible d’enregistrer le message pour le moment. Contactez-nous directement par e-mail.'
+                    : 'Unable to save your message right now. Please email us directly using the address shown beside the form.');
+            $this->app->session()->flash('error', $errMsg);
+            return $this->redirectToRoute('contact');
+        }
 
         $this->app->session()->flash('success', $this->trans('site.contact_success'));
         return $this->redirectToRoute('contact');

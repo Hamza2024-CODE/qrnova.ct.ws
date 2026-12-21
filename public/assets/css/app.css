@@ -93,6 +93,21 @@ a { color: var(--qn-primary); text-decoration: none; }
 }
 
 /* ============================================================================
+ * Scroll Progress Bar
+ * ============================================================================ */
+.qn-scroll-progress {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    height: 3px;
+    width: 0%;
+    z-index: 120;
+    background: linear-gradient(90deg, var(--qn-primary), var(--qn-teal), var(--qn-accent));
+    pointer-events: none;
+    transition: width 0.08s linear;
+}
+
+/* ============================================================================
  * Floating Glass Navbar (Clean Single-Line Desktop + Mobile Drawer)
  * ============================================================================ */
 .qn-header-wrap {
@@ -103,7 +118,7 @@ a { color: var(--qn-primary); text-decoration: none; }
 }
 
 .qn-header {
-    max-width: 1240px;
+    max-width: 1320px;
     margin: 0 auto;
     background: var(--qn-surface-strong);
     backdrop-filter: var(--qn-blur);
@@ -111,34 +126,44 @@ a { color: var(--qn-primary); text-decoration: none; }
     border: 1px solid var(--qn-border);
     border-radius: var(--qn-pill);
     box-shadow: var(--qn-shadow);
-    padding: 8px 16px;
+    padding: 6px 14px;
+    transition: box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.qn-header.is-scrolled {
+    box-shadow: 0 18px 46px rgba(20, 85, 160, 0.16);
+    border-color: rgba(59, 130, 246, 0.28);
 }
 
 .qn-header__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    min-height: 50px;
+    gap: 10px;
+    min-height: 48px;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
 }
 
 .qn-brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     color: var(--qn-text) !important;
     font-weight: 800;
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .qn-brand__mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 13px;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
     background: linear-gradient(135deg, var(--qn-primary), var(--qn-accent));
     color: #FFFFFF;
     box-shadow: 0 6px 16px rgba(20, 85, 160, 0.28);
@@ -147,16 +172,21 @@ a { color: var(--qn-primary); text-decoration: none; }
 .qn-nav {
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
 }
 
 .qn-nav__link {
     color: var(--qn-muted) !important;
     font-weight: 600;
-    font-size: 0.9rem;
-    padding: 7px 13px;
+    font-size: 0.87rem;
+    padding: 6px 11px;
     border-radius: var(--qn-pill);
     white-space: nowrap;
+    flex-shrink: 0;
     transition: background-color 0.18s ease, color 0.18s ease;
 }
 
@@ -175,8 +205,29 @@ a { color: var(--qn-primary); text-decoration: none; }
 .qn-header__actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+
+.qn-header__desktop-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+
+.qn-header__desktop-cta .qn-btn--sm {
+    padding: 6px 13px;
+    font-size: 0.82rem;
+    min-height: 34px;
+}
+
+.qn-icon-btn {
+    padding-inline: 9px !important;
+    min-width: 36px;
+    min-height: 36px;
 }
 
 .qn-lang-switcher {
@@ -185,12 +236,13 @@ a { color: var(--qn-primary); text-decoration: none; }
     background: var(--qn-surface-alt);
     border: 1px solid var(--qn-border-subtle);
     border-radius: var(--qn-pill);
+    flex-shrink: 0;
 }
 
 .qn-lang-link {
-    padding: 4px 10px;
+    padding: 4px 8px;
     border-radius: var(--qn-pill);
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--qn-muted) !important;
     transition: background-color 0.18s ease, color 0.18s ease;
@@ -202,7 +254,7 @@ a { color: var(--qn-primary); text-decoration: none; }
 }
 
 .qn-nav-toggle {
-    display: none;
+    display: none !important;
 }
 
 /* Mobile Slide-down Glass Drawer */
@@ -892,12 +944,82 @@ a { color: var(--qn-primary); text-decoration: none; }
 .qn-dropzone__status { font-size: 0.88rem; font-weight: 700; color: var(--qn-teal); min-height: 20px; }
 .qn-dropzone__status.is-error { color: var(--qn-danger); }
 
+/* ============================================================================
+ * Contact Page Layout & Topic Chips
+ * ============================================================================ */
+.qn-contact-grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 24px;
+    align-items: start;
+}
+.qn-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.qn-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.qn-topic-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.qn-topic-chip {
+    border: 1px solid var(--qn-border-subtle);
+    background: var(--qn-surface);
+    color: var(--qn-text);
+    padding: 6px 13px;
+    border-radius: var(--qn-pill);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+.qn-topic-chip:hover,
+.qn-topic-chip.is-active {
+    background: var(--qn-primary);
+    border-color: var(--qn-primary);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+/* ============================================================================
+ * Scroll Reveal Animations (GPU-accelerated & Reduced-Motion safe)
+ * ============================================================================ */
+.qn-reveal {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--qn-delay, 0ms);
+    will-change: opacity, transform;
+}
+.qn-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .qn-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    .qn-scroll-progress { display: none; }
+}
+
 /* Responsive Breakpoints (360px -> 4K) */
-@media (max-width: 1024px) {
-    .qn-hero--split, .qn-studio { grid-template-columns: 1fr; }
+@media (max-width: 1120px) {
     .qn-nav { display: none; }
     .qn-header__desktop-cta { display: none; }
-    .qn-nav-toggle { display: inline-flex; }
+    .qn-nav-toggle { display: inline-flex !important; }
+}
+
+@media (max-width: 1024px) {
+    .qn-hero--split, .qn-studio, .qn-contact-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 860px) {

@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\BaseController;
 use App\Core\Request;
 use App\Core\Response;
+use App\Exceptions\DatabaseException;
 use App\Exceptions\ValidationException;
 use App\Services\AuthService;
 use App\Validators\Validator;
@@ -49,6 +50,10 @@ final class AuthController extends BaseController
             );
         } catch (ValidationException $e) {
             $this->app->session()->flash('error', 'Too many failed attempts. Please try again later.');
+            return $this->redirectToRoute('login');
+        } catch (DatabaseException $e) {
+            $this->logDbIssue('login', $e);
+            $this->app->session()->flash('error', $this->dbUnavailableMessage());
             return $this->redirectToRoute('login');
         }
 
@@ -95,6 +100,10 @@ final class AuthController extends BaseController
             $first = reset($e->errors());
             $msg = is_array($first) && isset($first[0]) ? $first[0] : 'Registration failed.';
             $this->app->session()->flash('error', $msg);
+            return $this->redirectToRoute('register');
+        } catch (DatabaseException $e) {
+            $this->logDbIssue('register', $e);
+            $this->app->session()->flash('error', $this->dbUnavailableMessage());
             return $this->redirectToRoute('register');
         }
 
@@ -196,6 +205,10 @@ final class AuthController extends BaseController
         } catch (ValidationException $e) {
             $this->app->session()->flash('error', 'Too many failed attempts. Please wait.');
             return $this->redirectToRoute('admin.login');
+        } catch (DatabaseException $e) {
+            $this->logDbIssue('admin_login', $e);
+            $this->app->session()->flash('error', $this->dbUnavailableMessage());
+            return $this->redirectToRoute('admin.login');
         }
 
         if ($user === null) {
@@ -234,5 +247,25 @@ final class AuthController extends BaseController
         }
 
         return $this->redirectToRoute('admin.home');
+    }
+
+    private function logDbIssue(string $action, DatabaseException $e): void
+    {
+        $prev = $e->getPrevious();
+        $this->app->logger()->error("Auth DB error during {$action}: " . $e->getMessage(), [
+            'cause' => $prev !== null ? $prev->getMessage() : null,
+        ]);
+    }
+
+    private function dbUnavailableMessage(): string
+    {
+        $locale = $this->app->translator()->locale();
+        if ($locale === 'ar') {
+            return 'تعذّر الاتصال بقاعدة البيانات حالياً. يرجى التحقق من ملف .env واستيراد schema.sql في الاستضافة، أو مراجعة سجل storage/logs/.';
+        }
+        if ($locale === 'fr') {
+            return 'Base de données temporairement indisponible. Vérifiez le fichier .env et l’import de schema.sql.';
+        }
+        return 'Database service is temporarily unavailable. Please verify .env credentials and schema.sql import.';
     }
 }

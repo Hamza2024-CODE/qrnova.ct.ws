@@ -272,6 +272,12 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         $t->assertContains('vCard', $featResp->content());
         $t->assertContains('PDF', $featResp->content());
 
+        $contactResp = $app->handle(new Request('GET', '/contact'));
+        $t->assertContains('qn-contact-topics', $contactResp->content());
+        $t->assertContains('qn-scroll-progress', $contactResp->content());
+        $t->assertContains('موضوع الرسالة', $contactResp->content());
+        $t->assertContains('نص الرسالة', $contactResp->content());
+
         $manifestResp = $app->handle(new Request('GET', '/manifest.webmanifest'));
         $t->assertSame(200, $manifestResp->statusCode());
         $t->assertContains('application/manifest+json', $manifestResp->header('Content-Type'));
