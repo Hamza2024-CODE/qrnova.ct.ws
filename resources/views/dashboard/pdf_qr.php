@@ -79,7 +79,7 @@ $isFr = $translator->locale() === 'fr';
                 <div class="qn-dropzone" id="qn-pdf-dropzone" data-max-mb="50" data-local-only="1"
                      data-msg-invalid="<?= e($isAr ? 'نوع الملف غير صالح. يرجى اختيار ملف PDF فقط.' : ($isFr ? 'Type de fichier invalide. PDF uniquement.' : 'Invalid file type. Only PDF documents are allowed.')) ?>"
                      data-msg-large="<?= e($isAr ? 'حجم الملف يتجاوز الحد الأقصى المسموح به (50 ميجابايت).' : ($isFr ? 'Fichier trop volumineux (max : 50 Mo).' : 'File exceeds the 50 MB maximum limit.')) ?>"
-                     data-msg-local-ok="<?= e($isAr ? 'ملف PDF صالح وجاهز! الصق رابطه السحابي (Google Drive / Dropbox / OneDrive / HTTPS) بالأسفل لتوليد رمز QR فوراً.' : ($isFr ? 'PDF valide ! Collez son lien (Google Drive / Dropbox / OneDrive / HTTPS) ci-dessous pour générer le QR Code.' : 'Valid PDF selected! Paste its cloud link (Google Drive / Dropbox / OneDrive / HTTPS) below to generate your QR code.')) ?>"
+                     data-msg-local-ok="<?= e($isAr ? 'ملف PDF صالح وجاهز! الصق رابط الملف بالأسفل لتوليد رمز QR فوراً.' : ($isFr ? 'PDF valide ! Collez le lien ci-dessous pour générer le QR Code.' : 'Valid PDF selected! Paste the file URL below to generate your QR code.')) ?>"
                      data-msg-ready="<?= e($isAr ? 'جاهز للرفع:' : ($isFr ? 'Prêt :' : 'Ready to upload:')) ?>">
                     <input type="file" id="qn-pdf-file" accept="application/pdf,.pdf" hidden>
                     <span class="qn-dropzone__icon"><?= Icon::svg('file', 34) ?></span>
@@ -106,8 +106,8 @@ $isFr = $translator->locale() === 'fr';
                 <?= Icon::svg('link', 18) ?> <?= $isAr ? 'تحويل رابط PDF إلى رمز QR جاهز للطباعة' : 'Convert PDF Link to Printable QR Code' ?>
             </h2>
             <div class="qn-form-group">
-                <label class="qn-label" for="pdf-link-url"><?= $isAr ? 'رابط ملف PDF (Google Drive / Dropbox / OneDrive / HTTPS)' : 'PDF URL (Google Drive / Dropbox / OneDrive / HTTPS)' ?></label>
-                <input id="pdf-link-url" name="pdf_url" class="qn-input" type="url" required placeholder="https://drive.google.com/file/d/.../view">
+                <label class="qn-label" for="pdf-link-url"><?= $isAr ? 'رابط ملف PDF' : ($isFr ? 'Lien du fichier PDF' : 'PDF URL') ?></label>
+                <input id="pdf-link-url" name="pdf_url" class="qn-input" type="url" required placeholder="https://example.com/document.pdf" dir="ltr">
             </div>
             <div class="qn-form-row" style="grid-template-columns: minmax(140px, 1.4fr) minmax(120px, 1fr) 92px;">
                 <div class="qn-form-group">

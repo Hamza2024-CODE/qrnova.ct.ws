@@ -49,9 +49,10 @@ $nav = [
     <?= $csrf->metaTag() ?>
     <title><?= e($title ?? $translator->trans('app.admin_title')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
-    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=4">
+    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=5">
 </head>
 <body class="qn-body">
+<div class="qn-sidebar-backdrop" id="qn-sidebar-backdrop"></div>
 <div class="qn-shell">
     <aside class="qn-sidebar" id="qn-sidebar">
         <div class="qn-sidebar__brand">
@@ -116,6 +117,6 @@ $nav = [
         </main>
     </div>
 </div>
-<script src="<?= e(Url::asset('js/app.js', $basePath)) ?>?v=4" defer></script>
+<script src="<?= e(Url::asset('js/app.js', $basePath)) ?>?v=5" defer></script>
 </body>
 </html>

@@ -337,25 +337,47 @@ a { color: var(--qn-primary); text-decoration: none; }
 }
 
 /* ============================================================================
- * App Shell (Dashboard & Super Admin) — Glass Sidebar + Topbar
+ * App Shell (Dashboard & Super Admin) — Floating Glass Sidebar + Topbar
  * ============================================================================ */
-.qn-shell { display: flex; min-height: 100vh; }
+.qn-shell { display: flex; min-height: 100vh; align-items: flex-start; }
+
+.qn-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(4px);
+    z-index: 48;
+}
+.qn-sidebar-backdrop.is-open { display: block; }
 
 .qn-sidebar {
     width: var(--qn-sidebar-w);
+    margin: 12px 0 12px 12px;
     background: var(--qn-surface-strong);
     backdrop-filter: var(--qn-blur);
     -webkit-backdrop-filter: var(--qn-blur);
-    border-inline-end: 1px solid var(--qn-border);
+    border: 1px solid var(--qn-border);
+    border-radius: 26px;
+    box-shadow: var(--qn-shadow);
     display: flex;
     flex-direction: column;
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: 12px;
+    height: calc(100vh - 24px);
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
     z-index: 50;
     flex-shrink: 0;
 }
+
+html[dir="rtl"] .qn-sidebar {
+    margin: 12px 12px 12px 0;
+}
+
+.qn-sidebar::-webkit-scrollbar { width: 5px; }
+.qn-sidebar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
 
 .qn-sidebar__brand {
     padding: 18px 20px;
@@ -363,43 +385,60 @@ a { color: var(--qn-primary); text-decoration: none; }
 }
 
 .qn-sidebar__nav {
-    padding: 12px;
+    padding: 12px 10px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     flex: 1;
 }
 
 .qn-sidebar__group {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--qn-muted);
-    padding: 12px 12px 4px;
-    font-weight: 700;
+    padding: 12px 14px 4px;
+    font-weight: 800;
 }
 
 .qn-sidebar__link {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     padding: 10px 14px;
-    border-radius: var(--qn-pill);
+    border-radius: 16px;
     color: var(--qn-text) !important;
     font-weight: 600;
     font-size: 0.9rem;
-    transition: background-color 0.16s ease, color 0.16s ease;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
 }
 
 .qn-sidebar__link:hover {
     background: rgba(20, 85, 160, 0.09);
     color: var(--qn-primary) !important;
+    transform: translateX(2px);
 }
+html[dir="rtl"] .qn-sidebar__link:hover { transform: translateX(-2px); }
 
 .qn-sidebar__link.is-active {
-    background: linear-gradient(135deg, var(--qn-primary), var(--qn-secondary));
+    background: linear-gradient(135deg, var(--qn-primary), var(--qn-accent));
     color: #FFFFFF !important;
+    box-shadow: 0 6px 18px rgba(20, 85, 160, 0.25);
 }
+.qn-sidebar__link.is-active .qn-icon { color: #FFFFFF; }
+
+.qn-topbar__profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--qn-text) !important;
+    padding: 2px 8px 2px 2px;
+    border-radius: var(--qn-pill);
+    transition: background-color 0.16s ease;
+    min-width: 0;
+}
+html[dir="rtl"] .qn-topbar__profile-link { padding: 2px 2px 2px 8px; }
+.qn-topbar__profile-link:hover { background: var(--qn-surface-alt); }
 
 .qn-shell__body {
     flex: 1;
@@ -1183,13 +1222,15 @@ a { color: var(--qn-primary); text-decoration: none; }
 @media (max-width: 860px) {
     .qn-sidebar {
         position: fixed;
-        inset-block: 0;
-        inset-inline-start: 0;
-        transform: translateX(-110%);
-        transition: transform 0.22s ease;
-        box-shadow: var(--qn-shadow);
+        inset-block: 10px;
+        inset-inline-start: 10px;
+        margin: 0 !important;
+        height: calc(100vh - 20px);
+        transform: translateX(-115%);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.28);
     }
-    html[dir="rtl"] .qn-sidebar { transform: translateX(110%); }
+    html[dir="rtl"] .qn-sidebar { transform: translateX(115%); }
     .qn-sidebar.is-open { transform: translateX(0); }
     .qn-mobile-toggle { display: inline-flex; }
     .qn-bottom-nav { display: flex; }

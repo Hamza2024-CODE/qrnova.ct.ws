@@ -44,17 +44,29 @@
         });
     }
 
-    // Mobile sidebar drawer toggle
+    // Mobile sidebar drawer toggle + backdrop overlay
     var sidebar = document.getElementById('qn-sidebar');
     var sidebarToggle = document.getElementById('qn-sidebar-toggle');
+    var sidebarBackdrop = document.getElementById('qn-sidebar-backdrop');
     if (sidebar && sidebarToggle) {
+        var setSidebarOpen = function (open) {
+            sidebar.classList.toggle('is-open', open);
+            if (sidebarBackdrop) {
+                sidebarBackdrop.classList.toggle('is-open', open);
+            }
+        };
         sidebarToggle.addEventListener('click', function () {
-            sidebar.classList.toggle('is-open');
+            setSidebarOpen(!sidebar.classList.contains('is-open'));
         });
+        if (sidebarBackdrop) {
+            sidebarBackdrop.addEventListener('click', function () {
+                setSidebarOpen(false);
+            });
+        }
         document.addEventListener('click', function (e) {
             if (window.innerWidth <= 860 && sidebar.classList.contains('is-open')) {
                 if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
-                    sidebar.classList.remove('is-open');
+                    setSidebarOpen(false);
                 }
             }
         });

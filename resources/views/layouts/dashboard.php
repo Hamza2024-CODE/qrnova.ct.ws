@@ -58,10 +58,11 @@ $nav = [
     <title><?= e($title ?? $translator->trans('app.dashboard_title')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="apple-touch-icon" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
-    <link rel="manifest" href="<?= e(Url::to('manifest.webmanifest', $basePath)) ?>?v=4" crossorigin="use-credentials">
-    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=4">
+    <link rel="manifest" href="<?= e(Url::to('manifest.webmanifest', $basePath)) ?>?v=5" crossorigin="use-credentials">
+    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=5">
 </head>
 <body class="qn-body">
+<div class="qn-sidebar-backdrop" id="qn-sidebar-backdrop"></div>
 <div class="qn-shell">
     <aside class="qn-sidebar" id="qn-sidebar">
         <div class="qn-sidebar__brand">
@@ -106,8 +107,10 @@ $nav = [
                 <button type="button" class="qn-btn qn-btn--outline qn-btn--sm qn-mobile-toggle qn-icon-btn" id="qn-sidebar-toggle" aria-label="Menu">
                     <?= Icon::svg('menu', 18) ?>
                 </button>
-                <span class="qn-avatar-chip"><?= e($userInitial) ?></span>
-                <strong class="qn-topbar__name"><?= e($userName) ?></strong>
+                <a href="<?= e($router->route('dashboard.profile')) ?>" class="qn-topbar__profile-link" title="<?= e($nav['profile']) ?>">
+                    <span class="qn-avatar-chip"><?= e($userInitial) ?></span>
+                    <strong class="qn-topbar__name"><?= e($userName) ?></strong>
+                </a>
             </div>
             <div class="qn-actions-inline" style="flex-wrap:nowrap;">
                 <div class="qn-lang-switcher">
@@ -135,6 +138,6 @@ $nav = [
     <a class="<?= $isActive($router->route('dashboard.billing')) ?>" href="<?= e($router->route('dashboard.billing')) ?>"><?= Icon::svg('credit-card', 19) ?><span><?= e($nav['m_plans']) ?></span></a>
     <a class="<?= $isActive($router->route('dashboard.profile')) ?>" href="<?= e($router->route('dashboard.profile')) ?>"><?= Icon::svg('user', 19) ?><span><?= e($nav['m_profile']) ?></span></a>
 </nav>
-<script src="<?= e(Url::asset('js/app.js', $basePath)) ?>?v=4" defer></script>
+<script src="<?= e(Url::asset('js/app.js', $basePath)) ?>?v=5" defer></script>
 </body>
 </html>
