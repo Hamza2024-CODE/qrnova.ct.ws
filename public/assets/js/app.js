@@ -131,6 +131,27 @@
         });
     }
 
+    // Copy-to-clipboard buttons (e.g. BaridiMob RIP)
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var text = btn.getAttribute('data-copy') || '';
+            var copiedLabel = btn.getAttribute('data-copied-text') || 'Copied!';
+            var origHtml = btn.innerHTML;
+            if (!text) return;
+            var done = function () {
+                btn.textContent = copiedLabel;
+                setTimeout(function () { btn.innerHTML = origHtml; }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(function () {
+                    window.prompt('Copy:', text);
+                });
+            } else {
+                window.prompt('Copy:', text);
+            }
+        });
+    });
+
     // Confirmation prompts on destructive forms
     document.querySelectorAll('[data-confirm]').forEach(function (el) {
         el.addEventListener('click', function (e) {
