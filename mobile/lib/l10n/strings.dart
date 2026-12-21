@@ -21,15 +21,49 @@ class AppStrings {
   String get saveHistory => _pick('حفظ في السجل', 'Enregistrer', 'Save to History');
   String get savedToast => _pick('تم الحفظ في السجل المحلي', 'Enregistré dans l’historique', 'Saved to local history');
 
+  // Account & Cloud Portal
+  String get accountTitle => _pick('الحساب الشخصي', 'Compte personnel', 'Personal Account');
+  String get signInPromptTitle => _pick('افتح حسابك الشخصي', 'Ouvrir mon compte', 'Sign in to Your Account');
+  String get signInPromptSub => _pick('اضغط لتسجيل الدخول أو إنشاء ملفك', 'Appuyez pour vous connecter ou créer votre profil', 'Tap to sign in or set up your profile');
+  String get webAccountTitle => _pick('حسابك على منصة QRNova', 'Compte Web QRNova', 'QRNova Web Account');
+  String get webAccountSub => _pick('إدارة رموزك الديناميكية والاشتراكات والفواتير السحابية', 'Gérez vos QR dynamiques, plans et factures en ligne', 'Manage dynamic QR codes, plans, and cloud invoices');
+  String get openLoginWeb => _pick('تسجيل الدخول إلى المنصة', 'Se connecter sur le web', 'Sign In on Web');
+  String get openRegisterWeb => _pick('إنشاء حساب', 'Créer un compte', 'Register');
+  String get openDashboardWeb => _pick('لوحة التحكم', 'Tableau de bord', 'Dashboard');
+  String get localProfileTitle => _pick('بيانات ملفك داخل التطبيق', 'Profil local dans l’app', 'In-App Personal Profile');
+  String get localProfileSub => _pick('تُحفظ على هذا الجهاز فقط لعرض اسمك وبريدك بسهولة', 'Enregistré localement sur cet appareil uniquement', 'Saved locally on this device only');
+  String get fullNameLabel => _pick('الاسم الكامل', 'Nom complet', 'Full Name');
+  String get emailLabel => _pick('البريد الإلكتروني', 'E-mail', 'Email Address');
+  String get phoneLabel => _pick('رقم الهاتف (اختياري)', 'Téléphone (optionnel)', 'Phone (optional)');
+  String get companyLabel => _pick('المتجر / المؤسسة (اختياري)', 'Entreprise (optionnel)', 'Company / Store (optional)');
+  String get saveProfile => _pick('حفظ بيانات الحساب', 'Enregistrer le profil', 'Save Profile');
+  String get clearProfile => _pick('تسجيل الخروج من التطبيق', 'Se déconnecter', 'Sign Out');
+  String get accountSavedToast => _pick('تم حفظ بيانات حسابك الشخصي', 'Profil enregistré', 'Account profile saved');
+  String get signedOutToast => _pick('تم تسجيل الخروج من الملف المحلي', 'Déconnecté du profil local', 'Signed out of local profile');
+
+  // PDF & Phone File Picker
   String get pdfTitle => _pick('حوّل أي ملف PDF إلى رمز QR Code', 'Convertissez tout PDF en QR Code', 'Convert Any PDF Into a QR Code');
   String get pdfSubtitle => _pick(
-        'ارفع كتالوجاتك، قوائم الطعام، الكتب، أو الفواتير، واحصل فوراً على رمز QR جاهز للطباعة والمشاركة مع عملائك عبر الهواتف الذكية.',
-        'Partagez vos catalogues, menus, livres ou factures avec un QR Code prêt à imprimer.',
-        'Turn catalogs, menus, books, or invoices into an instant print-ready QR code.',
+        'اختر ملف PDF من هاتفك أو الصق رابطاً جاهزاً للحصول على رمز QR قابل للطباعة والمشاركة.',
+        'Sélectionnez un PDF depuis votre téléphone ou collez un lien prêt à imprimer.',
+        'Pick a PDF from your phone or paste a link to generate a print-ready QR code.',
       );
-  String get pdfDropTitle => _pick('اسحب وأفلت ملف الـ PDF هنا', 'Glissez-déposez votre PDF ici', 'Drop your PDF link here');
-  String get pdfDropSub => _pick('أو الصق رابط Google Drive / Dropbox / HTTPS (الحد الأقصى: 50 ميجابايت)', 'Ou collez un lien Drive / Dropbox / HTTPS (max 50 Mo)', 'Paste a Google Drive / Dropbox / HTTPS PDF link (max 50 MB)');
-  String get pdfUrlLabel => _pick('رابط ملف PDF', 'Lien du fichier PDF', 'PDF URL');
+  String get pdfDropTitle => _pick('اضغط لاختيار ملف PDF من هاتفك', 'Touchez pour choisir un PDF', 'Tap to Pick a PDF From Phone');
+  String get pdfDropSub => _pick('يدعم ملفات PDF حتى 50 ميجابايت مع التحقق من سلامة الملف', 'Fichiers PDF jusqu’à 50 Mo avec vérification', 'Supports PDF files up to 50 MB with header verification');
+  String get pickAnyFileBtn => _pick('اختيار ملف آخر من الهاتف', 'Choisir un autre fichier', 'Pick Another File');
+  String get removeFileBtn => _pick('إزالة الملف', 'Retirer', 'Remove');
+  String get validPdfBadge => _pick('PDF صالح ✓', 'PDF valide ✓', 'Valid PDF ✓');
+  String get fileSelectedBadge => _pick('تم اختيار الملف ✓', 'Fichier sélectionné ✓', 'File Selected ✓');
+  String get fileTooLargeError => _pick('حجم الملف يتجاوز الحد الأقصى المسموح به (50 ميجابايت).', 'Fichier trop volumineux (max 50 Mo).', 'File exceeds the 50 MB maximum limit.');
+  String get invalidPdfHeaderError => _pick('هذا الملف لا يحتوي على ترويسة PDF صالحة (%PDF-).', 'En-tête PDF invalide (%PDF-).', 'Selected file does not have a valid %PDF- header.');
+  String get pickedFileHint => _pick(
+        'تم التحقق من الملف على هاتفك! لمشاركته عبر QR يعمل عند الجميع، ارفعه على Google Drive / Dropbox أو حسابك السحابي ثم الصق الرابط أدناه.',
+        'Fichier vérifié ! Pour créer un QR accessible par tous, hébergez-le sur Drive / Dropbox ou votre compte web puis collez son lien ci-dessous.',
+        'File verified on device! To create a scannable QR for anyone, upload it to Drive / Dropbox or your cloud dashboard and paste its link below.',
+      );
+  String get saveFileRecordBtn => _pick('حفظ في السجل', 'Sauver', 'Save to History');
+  String get openWebUploadBtn => _pick('فتح استوديو الويب', 'Ouvrir sur le web', 'Open Web Studio');
+  String get pdfUrlLabel => _pick('رابط ملف PDF أو الملف', 'Lien du fichier PDF', 'PDF / File URL');
   String get pdfBtn => _pick('توليد رمز QR للـ PDF', 'Générer le QR PDF', 'Generate PDF QR');
 
   String get scanHint => _pick(

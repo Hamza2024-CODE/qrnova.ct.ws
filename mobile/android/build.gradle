@@ -12,6 +12,11 @@ subprojects {
         extensions.configure("android") { ext ->
             ext.ndkVersion = "27.1.12297006"
         }
+        // file_picker 11.x skips KGP on AGP 9 assuming built-in Kotlin, while Flutter migrator sets builtInKotlin=false.
+        if (project.name == "file_picker" && !project.plugins.hasPlugin("org.jetbrains.kotlin.android")) {
+            project.apply(plugin: "org.jetbrains.kotlin.android")
+            project.android.kotlinOptions.jvmTarget = "17"
+        }
     }
     plugins.withId("com.android.application") {
         extensions.configure("android") { ext ->

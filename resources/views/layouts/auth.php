@@ -15,6 +15,7 @@ $basePath = (string) $config->get('app.base_path', '');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1455A0">
     <title><?= e($title ?? 'QRNova') ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>">
 </head>
 <body class="qn-body qn-body--centered">

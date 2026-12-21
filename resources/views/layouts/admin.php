@@ -19,6 +19,7 @@ $csrf = new Csrf($session, (string) $config->get('security.csrf.token_name', '_c
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $csrf->metaTag() ?>
     <title><?= e($title ?? $translator->trans('app.admin_title')) ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>">
 </head>
 <body class="qn-body">

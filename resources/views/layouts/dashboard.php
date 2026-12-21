@@ -21,6 +21,8 @@ $isAdmin = in_array((string) $session->get('auth_user_role', ''), ['super_admin'
     <meta name="theme-color" content="#1455A0">
     <?= $csrf->metaTag() ?>
     <title><?= e($title ?? $translator->trans('app.dashboard_title')) ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
+    <link rel="apple-touch-icon" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="manifest" href="<?= e(Url::to('manifest.webmanifest', $basePath)) ?>">
     <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>">
 </head>

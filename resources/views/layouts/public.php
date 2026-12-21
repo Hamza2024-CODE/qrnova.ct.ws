@@ -23,6 +23,8 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
     <meta name="theme-color" content="#1455A0">
     <meta name="description" content="<?= e($translator->trans('site.hero_desc')) ?>">
     <title><?= e($title ?? $translator->trans('app.name')) ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
+    <link rel="apple-touch-icon" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="manifest" href="<?= e($manifestUrl) ?>">
     <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=2">
 </head>
