@@ -5,7 +5,6 @@
 /** @var string $demoText */
 /** @var string $qrSvg */
 /** @var array<int, array<string, mixed>> $plans */
-/** @var array<string, mixed> $health */
 use App\Helpers\Icon;
 ?>
 <section class="qn-hero qn-hero--split">
@@ -15,7 +14,7 @@ use App\Helpers\Icon;
         <p class="qn-hero__subtitle"><?= e($translator->trans('site.hero_desc')) ?></p>
         <div class="qn-hero__actions">
             <a href="<?= e($router->route('register')) ?>" class="qn-btn qn-btn--primary qn-btn--lg">
-                <?= Icon::svg('plus', 18) ?> <?= e($translator->trans('site.cta_start')) ?>
+                <?= Icon::svg('sparkles', 18) ?> <?= e($translator->trans('site.cta_start')) ?>
             </a>
             <a href="<?= e($router->route('pricing')) ?>" class="qn-btn qn-btn--outline qn-btn--lg">
                 <?= e($translator->trans('site.cta_pricing')) ?>
@@ -23,48 +22,141 @@ use App\Helpers\Icon;
         </div>
     </div>
 
-    <div class="qn-card" id="live-demo">
-        <h2 class="qn-mt-0" style="font-size:1.05rem;"><?= e($translator->trans('site.demo_title')) ?></h2>
-        <div class="qn-preview-box" style="min-height:210px; margin-bottom:14px;">
+    <div class="qn-card" id="live-demo" style="background:var(--qn-surface-strong);">
+        <h2 class="qn-mt-0" style="font-size:1.05rem; margin-bottom:12px;"><?= e($translator->trans('site.demo_title')) ?></h2>
+        <div class="qn-preview-box" style="min-height:215px; margin-bottom:14px;">
             <?= $qrSvg ?>
         </div>
         <form method="get" action="<?= e($router->route('home')) ?>#live-demo">
             <div class="qn-form-group qn-mb-16">
                 <label class="qn-label" for="demo-input"><?= e($translator->trans('site.demo_label')) ?></label>
-                <input id="demo-input" class="qn-input" type="text" name="demo" value="<?= e($demoText) ?>" maxlength="180" required>
+                <input id="demo-input" class="qn-input" type="text" name="demo" value="<?= e($demoText) ?>" placeholder="<?= e($translator->trans('site.demo_placeholder')) ?>" maxlength="180" required>
             </div>
             <button type="submit" class="qn-btn qn-btn--primary qn-btn--block">
-                <?= Icon::svg('qr', 16) ?> <?= e($translator->trans('site.demo_btn')) ?>
+                <?= Icon::svg('qr', 17) ?> <?= e($translator->trans('site.demo_btn')) ?>
             </button>
         </form>
     </div>
 </section>
 
+<!-- Pastel Glass Use-Case Categories -->
 <section class="qn-section">
-    <h2 class="qn-section__title"><?= e($translator->trans('site.features_title')) ?></h2>
-    <div class="qn-grid qn-grid--3">
-        <article class="qn-card">
-            <div class="qn-stat-icon"><?= Icon::svg('qr', 22) ?></div>
-            <h3 class="qn-mt-0">18 QR Code Types</h3>
-            <p class="qn-muted qn-mb-0">URL, Wi-Fi, vCard, Email, SMS, Phone, Geo, WhatsApp, Calendar Event, Digital Menu, and external document links encoded with real Reed-Solomon ECC.</p>
+    <div class="qn-section__center">
+        <h2 class="qn-section__title"><?= e($translator->trans('site.types_title')) ?></h2>
+        <p class="qn-section__subtitle"><?= e($translator->trans('site.types_subtitle')) ?></p>
+    </div>
+    <div class="qn-grid qn-grid--4">
+        <article class="qn-cat-tile qn-cat-tile--blue">
+            <div class="qn-stat-icon" style="margin-bottom:4px;"><?= Icon::svg('briefcase', 22) ?></div>
+            <h3 class="qn-mt-0 qn-mb-0" style="font-size:1.05rem;"><?= e($translator->trans('site.cat_business')) ?></h3>
+            <p class="qn-muted qn-mb-0" style="font-size:0.88rem;"><?= e($translator->trans('site.cat_business_sub')) ?></p>
         </article>
-        <article class="qn-card">
-            <div class="qn-stat-icon"><?= Icon::svg('barcode', 22) ?></div>
-            <h3 class="qn-mt-0">10 Barcode Formats</h3>
-            <p class="qn-muted qn-mb-0">EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF-14, Codabar, and Interleaved 2 of 5 with automatic checksum validation.</p>
+        <article class="qn-cat-tile qn-cat-tile--teal">
+            <div class="qn-stat-icon qn-stat-icon--teal" style="margin-bottom:4px;"><?= Icon::svg('coffee', 22) ?></div>
+            <h3 class="qn-mt-0 qn-mb-0" style="font-size:1.05rem;"><?= e($translator->trans('site.cat_food')) ?></h3>
+            <p class="qn-muted qn-mb-0" style="font-size:0.88rem;"><?= e($translator->trans('site.cat_food_sub')) ?></p>
         </article>
-        <article class="qn-card">
-            <div class="qn-stat-icon"><?= Icon::svg('shield', 22) ?></div>
-            <h3 class="qn-mt-0">Security &amp; Compliance</h3>
-            <p class="qn-muted qn-mb-0">PDO prepared statements, CSRF protection, RBAC permissions, audit logs, and honest InfinityFree hosting compliance (no prohibited file hosting).</p>
+        <article class="qn-cat-tile qn-cat-tile--violet">
+            <div class="qn-stat-icon qn-stat-icon--violet" style="margin-bottom:4px;"><?= Icon::svg('bag', 22) ?></div>
+            <h3 class="qn-mt-0 qn-mb-0" style="font-size:1.05rem;"><?= e($translator->trans('site.cat_retail')) ?></h3>
+            <p class="qn-muted qn-mb-0" style="font-size:0.88rem;"><?= e($translator->trans('site.cat_retail_sub')) ?></p>
+        </article>
+        <article class="qn-cat-tile qn-cat-tile--sky">
+            <div class="qn-stat-icon" style="margin-bottom:4px;"><?= Icon::svg('globe', 22) ?></div>
+            <h3 class="qn-mt-0 qn-mb-0" style="font-size:1.05rem;"><?= e($translator->trans('site.cat_social')) ?></h3>
+            <p class="qn-muted qn-mb-0" style="font-size:0.88rem;"><?= e($translator->trans('site.cat_social_sub')) ?></p>
         </article>
     </div>
 </section>
 
+<!-- 6 Core Features -->
 <section class="qn-section">
-    <?= $view->component('alert', [
-        'type' => 'warning',
-        'title' => $translator->trans('app.storage_notice_title'),
-        'message' => $translator->trans('site.legal_honest_note'),
-    ]) ?>
+    <div class="qn-section__center">
+        <h2 class="qn-section__title"><?= e($translator->trans('site.features_title')) ?></h2>
+        <p class="qn-section__subtitle"><?= e($translator->trans('site.features_subtitle')) ?></p>
+    </div>
+    <div class="qn-grid qn-grid--3">
+        <article class="qn-card qn-card--hover">
+            <div class="qn-stat-icon"><?= Icon::svg('qr', 22) ?></div>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.feat_1_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.feat_1_desc')) ?></p>
+        </article>
+        <article class="qn-card qn-card--hover">
+            <div class="qn-stat-icon qn-stat-icon--teal"><?= Icon::svg('barcode', 22) ?></div>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.feat_2_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.feat_2_desc')) ?></p>
+        </article>
+        <article class="qn-card qn-card--hover">
+            <div class="qn-stat-icon qn-stat-icon--violet"><?= Icon::svg('chart', 22) ?></div>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.feat_3_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.feat_3_desc')) ?></p>
+        </article>
+        <article class="qn-card qn-card--hover">
+            <div class="qn-stat-icon"><?= Icon::svg('download', 22) ?></div>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.feat_4_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.feat_4_desc')) ?></p>
+        </article>
+        <article class="qn-card qn-card--hover">
+            <div class="qn-stat-icon qn-stat-icon--teal"><?= Icon::svg('globe', 22) ?></div>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.feat_5_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.feat_5_desc')) ?></p>
+        </article>
+        <article class="qn-card qn-card--hover">
+            <div class="qn-stat-icon qn-stat-icon--violet"><?= Icon::svg('credit-card', 22) ?></div>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.feat_6_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.feat_6_desc')) ?></p>
+        </article>
+    </div>
+</section>
+
+<!-- 3 Steps -->
+<section class="qn-section">
+    <div class="qn-section__center">
+        <h2 class="qn-section__title"><?= e($translator->trans('site.steps_title')) ?></h2>
+    </div>
+    <div class="qn-grid qn-grid--3">
+        <article class="qn-card">
+            <span class="qn-step-num">1</span>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.step_1_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.step_1_desc')) ?></p>
+        </article>
+        <article class="qn-card">
+            <span class="qn-step-num">2</span>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.step_2_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.step_2_desc')) ?></p>
+        </article>
+        <article class="qn-card">
+            <span class="qn-step-num">3</span>
+            <h3 class="qn-mt-0"><?= e($translator->trans('site.step_3_title')) ?></h3>
+            <p class="qn-muted qn-mb-0"><?= e($translator->trans('site.step_3_desc')) ?></p>
+        </article>
+    </div>
+</section>
+
+<!-- Developer Spotlight -->
+<section class="qn-section">
+    <div class="qn-card qn-card--featured" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
+        <div style="display:flex; align-items:center; gap:16px; max-width:680px;">
+            <div class="qn-dev-avatar" style="width:62px; height:62px; margin:0; border-radius:20px; font-size:1.25rem; flex-shrink:0;">HB</div>
+            <div>
+                <span class="qn-badge qn-badge--teal"><?= e($translator->trans('site.dev_nav_card_title')) ?></span>
+                <h3 class="qn-mb-0" style="margin-top:8px;">Hamza Boubakar Seddik — MFEP Algeria</h3>
+                <p class="qn-muted qn-mb-0" style="font-size:0.92rem;"><?= e($translator->trans('site.dev_nav_card_desc')) ?></p>
+            </div>
+        </div>
+        <a href="<?= e($router->route('developer')) ?>" class="qn-btn qn-btn--teal">
+            <?= Icon::svg('code', 17) ?> <?= e($translator->trans('site.dev_nav_card_btn')) ?>
+        </a>
+    </div>
+</section>
+
+<!-- CTA Band -->
+<section class="qn-section">
+    <div class="qn-cta-band">
+        <h2 class="qn-mt-0" style="font-size:clamp(1.4rem, 2.6vw, 2rem); font-weight:900;"><?= e($translator->trans('site.cta_banner_title')) ?></h2>
+        <p><?= e($translator->trans('site.cta_banner_desc')) ?></p>
+        <a href="<?= e($router->route('register')) ?>" class="qn-btn qn-btn--lg" style="background:#FFFFFF; color:#1455A0 !important;">
+            <?= Icon::svg('sparkles', 18) ?> <?= e($translator->trans('site.cta_start')) ?>
+        </a>
+    </div>
 </section>

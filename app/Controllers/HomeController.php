@@ -63,6 +63,14 @@ final class HomeController extends BaseController
     }
 
     /** @param array<string, string> $params */
+    public function developer(Request $request, array $params = []): Response
+    {
+        return $this->render('public/developer', [
+            'title' => $this->trans('app.developer_title'),
+        ], 'layouts/public');
+    }
+
+    /** @param array<string, string> $params */
     public function pricing(Request $request, array $params = []): Response
     {
         $plans = [];
@@ -176,7 +184,7 @@ final class HomeController extends BaseController
     public function sitemap(Request $request, array $params = []): Response
     {
         $baseUrl = rtrim((string) $this->app->config()->get('app.url', 'http://localhost'), '/');
-        $paths = ['/', '/features', '/pricing', '/how-it-works', '/about', '/faq', '/contact', '/privacy', '/terms'];
+        $paths = ['/', '/features', '/pricing', '/how-it-works', '/developer', '/about', '/faq', '/contact', '/privacy', '/terms'];
         $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
         foreach ($paths as $p) {
             $xml .= '<url><loc>' . htmlspecialchars($baseUrl . $p, ENT_QUOTES, 'UTF-8') . '</loc></url>';

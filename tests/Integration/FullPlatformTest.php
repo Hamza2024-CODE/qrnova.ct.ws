@@ -258,10 +258,12 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
 
     $t->test('Public website routes render cleanly in HTTP dispatch', static function (TestRunner $t) use ($createSeededApp): void {
         $app = $createSeededApp();
-        foreach (['/', '/features', '/pricing', '/how-it-works', '/about', '/faq', '/contact', '/privacy', '/terms', '/cookies', '/file-retention', '/offline', '/sitemap.xml', '/login', '/register', '/forgot-password', '/reset-password', '/admin/login'] as $path) {
+        foreach (['/', '/features', '/pricing', '/how-it-works', '/developer', '/about', '/faq', '/contact', '/privacy', '/terms', '/cookies', '/file-retention', '/offline', '/sitemap.xml', '/login', '/register', '/forgot-password', '/reset-password', '/admin/login'] as $path) {
             $resp = $app->handle(new Request('GET', $path));
             $t->assertSame(200, $resp->statusCode(), "Expected 200 on {$path}");
         }
+        $devResp = $app->handle(new Request('GET', '/developer'));
+        $t->assertContains('Hamza Boubakar Seddik', $devResp->content());
     });
 
     $t->test('Admin login enforces TOTP MFA challenge and single-use recovery code', static function (TestRunner $t) use ($createSeededApp): void {

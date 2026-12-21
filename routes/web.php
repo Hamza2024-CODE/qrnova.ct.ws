@@ -15,6 +15,7 @@ $router->get('/lang/{locale}', [HomeController::class, 'switchLocale'], 'locale.
 $router->get('/r/{uuid}', [HomeController::class, 'redirectQr'], 'qr.redirect');
 
 $router->get('/pricing', [HomeController::class, 'pricing'], 'pricing');
+$router->get('/developer', [HomeController::class, 'developer'], 'developer');
 $router->get('/contact', [HomeController::class, 'contact'], 'contact');
 $router->post('/contact', [HomeController::class, 'submitContact'], 'contact.submit', ['csrf']);
 

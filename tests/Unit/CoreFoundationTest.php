@@ -65,7 +65,7 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         $translator->setLocale('fr');
         $t->assertSame('ltr', $translator->direction());
         $t->assertFalse($translator->isRtl());
-        $t->assertContains('Phase 01', $translator->trans('app.phase_badge'));
+        $t->assertContains('QR Codes', $translator->trans('app.home_title'));
 
         $t->assertSame('app.does_not_exist', $translator->trans('app.does_not_exist'));
     });

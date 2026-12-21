@@ -34,6 +34,16 @@
         });
     }
 
+    // Public navbar mobile glass drawer toggle
+    var navToggle = document.getElementById('qn-nav-toggle');
+    var mobileDrawer = document.getElementById('qn-mobile-drawer');
+    if (navToggle && mobileDrawer) {
+        navToggle.addEventListener('click', function () {
+            var isOpen = mobileDrawer.classList.toggle('is-open');
+            navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    }
+
     // Mobile sidebar drawer toggle
     var sidebar = document.getElementById('qn-sidebar');
     var sidebarToggle = document.getElementById('qn-sidebar-toggle');

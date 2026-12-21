@@ -12,7 +12,6 @@ use App\Helpers\Url;
 $basePath = (string) $config->get('app.base_path', '');
 $currentLocale = $translator->locale();
 $direction = $translator->direction();
-$locales = (array) $config->get('app.locale.labels', ['ar' => 'AR', 'fr' => 'FR', 'en' => 'EN']);
 $swUrl = Url::to('sw.js', $basePath);
 $manifestUrl = Url::to('manifest.webmanifest', $basePath);
 ?>
@@ -28,42 +27,66 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
     <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>">
 </head>
 <body class="qn-body">
-    <header class="qn-header">
-        <div class="qn-container qn-header__inner">
-            <a href="<?= e($router->route('home')) ?>" class="qn-brand">
-                <span class="qn-brand__mark"><?= Icon::svg('qr', 20) ?></span>
-                <span class="qn-brand__text"><?= e($translator->trans('app.name')) ?></span>
-            </a>
+    <div class="qn-header-wrap">
+        <header class="qn-header">
+            <div class="qn-header__inner">
+                <a href="<?= e($router->route('home')) ?>" class="qn-brand">
+                    <span class="qn-brand__mark"><?= Icon::svg('qr', 20) ?></span>
+                    <span class="qn-brand__text"><?= e($translator->trans('app.name')) ?></span>
+                </a>
 
-            <nav class="qn-nav" aria-label="Main navigation">
-                <a href="<?= e($router->route('home')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_home')) ?></a>
-                <a href="<?= e($router->route('page.features')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_features')) ?></a>
-                <a href="<?= e($router->route('pricing')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_pricing')) ?></a>
-                <a href="<?= e($router->route('page.how-it-works')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_how')) ?></a>
-                <a href="<?= e($router->route('page.faq')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_faq')) ?></a>
-                <a href="<?= e($router->route('contact')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_contact')) ?></a>
-            </nav>
+                <nav class="qn-nav" aria-label="Main navigation">
+                    <a href="<?= e($router->route('home')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_home')) ?></a>
+                    <a href="<?= e($router->route('page.features')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_features')) ?></a>
+                    <a href="<?= e($router->route('pricing')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_pricing')) ?></a>
+                    <a href="<?= e($router->route('developer')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_developer')) ?></a>
+                    <a href="<?= e($router->route('page.faq')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_faq')) ?></a>
+                    <a href="<?= e($router->route('contact')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_contact')) ?></a>
+                </nav>
 
-            <div class="qn-header__actions">
-                <div class="qn-lang-switcher" aria-label="<?= e($translator->trans('app.language')) ?>">
-                    <?php foreach ($locales as $code => $label): ?>
-                        <a href="<?= e($router->route('locale.switch', ['locale' => (string) $code])) ?>"
-                           class="qn-lang-link <?= $currentLocale === $code ? 'is-active' : '' ?>"
-                           hreflang="<?= e((string) $code) ?>"><?= e(strtoupper((string) $code)) ?></a>
-                    <?php endforeach; ?>
+                <div class="qn-header__actions">
+                    <div class="qn-lang-switcher" aria-label="<?= e($translator->trans('app.language')) ?>">
+                        <?php foreach (['ar', 'fr', 'en'] as $code): ?>
+                            <a href="<?= e($router->route('locale.switch', ['locale' => $code])) ?>"
+                               class="qn-lang-link <?= $currentLocale === $code ? 'is-active' : '' ?>"
+                               hreflang="<?= e($code) ?>"><?= e(strtoupper($code)) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                    <button type="button" class="qn-btn qn-btn--outline qn-btn--sm" id="qn-theme-toggle" style="padding-inline:10px;" aria-label="<?= e($translator->trans('app.theme_toggle')) ?>">
+                        <?= Icon::svg('moon', 16) ?>
+                    </button>
+                    <div class="qn-header__desktop-cta qn-actions-inline">
+                        <?php if ($session->has('auth_user_id')): ?>
+                            <a href="<?= e($router->route('dashboard.home')) ?>" class="qn-btn qn-btn--primary qn-btn--sm"><?= e($translator->trans('site.nav_dashboard')) ?></a>
+                        <?php else: ?>
+                            <a href="<?= e($router->route('login')) ?>" class="qn-btn qn-btn--outline qn-btn--sm"><?= e($translator->trans('site.nav_login')) ?></a>
+                            <a href="<?= e($router->route('register')) ?>" class="qn-btn qn-btn--primary qn-btn--sm"><?= e($translator->trans('site.nav_register')) ?></a>
+                        <?php endif; ?>
+                    </div>
+                    <button type="button" class="qn-btn qn-btn--outline qn-btn--sm qn-nav-toggle" id="qn-nav-toggle" aria-expanded="false" aria-label="Menu" style="padding-inline:10px;">
+                        <?= Icon::svg('menu', 18) ?>
+                    </button>
                 </div>
-                <button type="button" class="qn-btn qn-btn--outline qn-btn--sm" id="qn-theme-toggle" aria-label="<?= e($translator->trans('app.theme_toggle')) ?>">
-                    <?= Icon::svg('moon', 16) ?>
-                </button>
+            </div>
+        </header>
+
+        <nav class="qn-mobile-drawer" id="qn-mobile-drawer" aria-label="Mobile menu">
+            <a href="<?= e($router->route('home')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_home')) ?></a>
+            <a href="<?= e($router->route('page.features')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_features')) ?></a>
+            <a href="<?= e($router->route('pricing')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_pricing')) ?></a>
+            <a href="<?= e($router->route('developer')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_developer')) ?></a>
+            <a href="<?= e($router->route('page.faq')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_faq')) ?></a>
+            <a href="<?= e($router->route('contact')) ?>" class="qn-nav__link"><?= e($translator->trans('site.nav_contact')) ?></a>
+            <div class="qn-mobile-drawer__actions">
                 <?php if ($session->has('auth_user_id')): ?>
-                    <a href="<?= e($router->route('dashboard.home')) ?>" class="qn-btn qn-btn--primary qn-btn--sm"><?= e($translator->trans('site.nav_dashboard')) ?></a>
+                    <a href="<?= e($router->route('dashboard.home')) ?>" class="qn-btn qn-btn--primary qn-btn--sm qn-btn--block"><?= e($translator->trans('site.nav_dashboard')) ?></a>
                 <?php else: ?>
-                    <a href="<?= e($router->route('login')) ?>" class="qn-btn qn-btn--outline qn-btn--sm"><?= e($translator->trans('site.nav_login')) ?></a>
-                    <a href="<?= e($router->route('register')) ?>" class="qn-btn qn-btn--primary qn-btn--sm"><?= e($translator->trans('site.nav_register')) ?></a>
+                    <a href="<?= e($router->route('login')) ?>" class="qn-btn qn-btn--outline qn-btn--sm" style="flex:1;"><?= e($translator->trans('site.nav_login')) ?></a>
+                    <a href="<?= e($router->route('register')) ?>" class="qn-btn qn-btn--primary qn-btn--sm" style="flex:1;"><?= e($translator->trans('site.nav_register')) ?></a>
                 <?php endif; ?>
             </div>
-        </div>
-    </header>
+        </nav>
+    </div>
 
     <main class="qn-main">
         <div class="qn-container">
@@ -75,8 +98,11 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
         <div class="qn-container">
             <div class="qn-footer__grid">
                 <div>
-                    <h3 class="qn-footer__title"><?= e($translator->trans('app.name')) ?></h3>
-                    <p class="qn-muted"><?= e($translator->trans('app.tagline')) ?></p>
+                    <a href="<?= e($router->route('home')) ?>" class="qn-brand" style="margin-bottom:10px;">
+                        <span class="qn-brand__mark"><?= Icon::svg('qr', 18) ?></span>
+                        <span><?= e($translator->trans('app.name')) ?></span>
+                    </a>
+                    <p class="qn-muted" style="margin-top:8px;"><?= e($translator->trans('app.tagline')) ?></p>
                 </div>
                 <div>
                     <h4 class="qn-footer__title"><?= e($translator->trans('site.nav_features')) ?></h4>
@@ -84,7 +110,7 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
                         <li><a href="<?= e($router->route('page.features')) ?>"><?= e($translator->trans('site.nav_features')) ?></a></li>
                         <li><a href="<?= e($router->route('pricing')) ?>"><?= e($translator->trans('site.nav_pricing')) ?></a></li>
                         <li><a href="<?= e($router->route('page.how-it-works')) ?>"><?= e($translator->trans('site.nav_how')) ?></a></li>
-                        <li><a href="<?= e($router->route('page.about')) ?>"><?= e($translator->trans('site.nav_about')) ?></a></li>
+                        <li><a href="<?= e($router->route('developer')) ?>"><?= e($translator->trans('site.nav_developer')) ?></a></li>
                     </ul>
                 </div>
                 <div>
@@ -101,7 +127,7 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
                     <ul class="qn-footer__links">
                         <li><a href="<?= e($router->route('contact')) ?>"><?= e($translator->trans('site.nav_contact')) ?></a></li>
                         <li><a href="<?= e($router->route('page.faq')) ?>"><?= e($translator->trans('site.nav_faq')) ?></a></li>
-                        <li><a href="<?= e($router->route('health')) ?>">System Health (JSON)</a></li>
+                        <li><a href="<?= e($router->route('login')) ?>"><?= e($translator->trans('site.nav_login')) ?></a></li>
                     </ul>
                 </div>
             </div>
