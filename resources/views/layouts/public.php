@@ -25,7 +25,7 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
     <title><?= e($title ?? $translator->trans('app.name')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
     <link rel="apple-touch-icon" href="<?= e(Url::asset('icons/qrnova-icon.svg', $basePath)) ?>">
-    <link rel="manifest" href="<?= e($manifestUrl) ?>">
+    <link rel="manifest" href="<?= e($manifestUrl) ?>?v=3" crossorigin="use-credentials">
     <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=3">
 </head>
 <body class="qn-body">
