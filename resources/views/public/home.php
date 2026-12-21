@@ -171,6 +171,53 @@ use App\Helpers\Icon;
     </div>
 </section>
 
+<!-- Subscription Plans Preview -->
+<?php if (!empty($plans)): ?>
+<section class="qn-section">
+    <div class="qn-section__center">
+        <h2 class="qn-section__title"><?= e($translator->trans('site.pricing_title')) ?></h2>
+        <p class="qn-section__subtitle"><?= e($translator->trans('site.pricing_subtitle')) ?></p>
+    </div>
+    <div class="qn-grid qn-grid--3">
+        <?php foreach ($plans as $plan): ?>
+            <?php
+            $slug = (string) ($plan['slug'] ?? '');
+            $isPro = $slug === 'pro';
+            $isAr = $translator->locale() === 'ar';
+            $isFr = $translator->locale() === 'fr';
+            $planTitle = $slug === 'free'
+                ? ($isAr ? 'المجانية (Free)' : ($isFr ? 'Gratuit' : 'Free'))
+                : ($slug === 'pro' ? 'Pro' : ($slug === 'business' ? 'Business' : (string) ($plan['name'] ?? 'Plan')));
+            ?>
+            <article class="qn-card <?= $isPro ? 'qn-card--featured' : '' ?>" style="display:flex; flex-direction:column;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <h3 class="qn-mt-0 qn-mb-0"><?= e($planTitle) ?></h3>
+                    <?php if ($isPro): ?>
+                        <span class="qn-badge qn-badge--teal"><?= $isAr ? 'الأكثر طلباً' : ($isFr ? 'Populaire' : 'Popular') ?></span>
+                    <?php endif; ?>
+                </div>
+                <div class="qn-price">
+                    <?php if ((float) ($plan['price'] ?? 0) <= 0): ?>
+                        <?= e($translator->trans('site.free_label')) ?>
+                    <?php else: ?>
+                        <?= number_format((float) $plan['price'], 0) ?> <?= e($translator->trans('site.currency')) ?>
+                        <small class="qn-muted" style="font-size:0.84rem; font-weight:600;">/ <?= e($translator->trans('site.per_month')) ?></small>
+                    <?php endif; ?>
+                </div>
+                <ul class="qn-feature-list" style="flex:1;">
+                    <li><?= Icon::svg('check', 15) ?> <strong><?= number_format((int) ($plan['active_qr_limit'] ?? 10)) ?></strong> <?= $isAr ? 'رمز QR نشط' : ($isFr ? 'QR actifs' : 'active QR codes') ?></li>
+                    <li><?= Icon::svg('check', 15) ?> <?= !empty($plan['dynamic_qr_enabled']) ? ($isAr ? 'رموز ديناميكية وإحصائيات' : ($isFr ? 'QR dynamiques & stats' : 'Dynamic QR & analytics')) : ($isAr ? 'رموز ثابتة وباركود أساسي' : ($isFr ? 'QR statiques & codes-barres' : 'Static QR & basic barcodes')) ?></li>
+                    <li><?= Icon::svg('check', 15) ?> <?= !empty($plan['svg_pdf_export_enabled']) ? ($isAr ? 'تصدير SVG و PNG و PDF' : ($isFr ? 'Exports SVG, PNG & PDF' : 'SVG, PNG & PDF exports')) : ($isAr ? 'تصدير PNG أساسي' : ($isFr ? 'Export PNG' : 'PNG export')) ?></li>
+                </ul>
+                <a href="<?= e($router->route('pricing')) ?>" class="qn-btn <?= $isPro ? 'qn-btn--teal' : 'qn-btn--outline' ?> qn-btn--block qn-mt-16">
+                    <?= e($translator->trans('site.choose_plan')) ?>
+                </a>
+            </article>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
+
 <!-- Developer Spotlight -->
 <section class="qn-section">
     <div class="qn-card qn-card--featured" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">

@@ -11,6 +11,8 @@ $router->get('/', [HomeController::class, 'index'], 'home');
 $router->get('/health', [HomeController::class, 'health'], 'health');
 $router->get('/offline', [HomeController::class, 'offline'], 'offline');
 $router->get('/sitemap.xml', [HomeController::class, 'sitemap'], 'sitemap');
+$router->get('/manifest.webmanifest', [HomeController::class, 'manifest'], 'pwa.manifest');
+$router->get('/sw.js', [HomeController::class, 'serviceWorker'], 'pwa.sw');
 $router->get('/lang/{locale}', [HomeController::class, 'switchLocale'], 'locale.switch');
 $router->get('/r/{uuid}', [HomeController::class, 'redirectQr'], 'qr.redirect');
 $router->get('/pdf/{uuid}', [HomeController::class, 'servePdf'], 'pdf.serve');

@@ -31,12 +31,7 @@ final class HomeController extends BaseController
         }
         $qrSvg = (new QrService())->renderSvg($demoText, ['fg' => '#1455A0', 'bg' => '#FFFFFF', 'margin' => 3]);
 
-        $plans = [];
-        try {
-            $plans = (new BillingRepository($this->app->database()))->listActivePlans();
-        } catch (\Throwable $ignored) {
-            // Gracefully display page even before database import
-        }
+        $plans = $this->publicPlans();
 
         return $this->render('public/home', [
             'title' => $this->trans('app.home_title'),
@@ -105,16 +100,137 @@ final class HomeController extends BaseController
     /** @param array<string, string> $params */
     public function pricing(Request $request, array $params = []): Response
     {
-        $plans = [];
-        try {
-            $plans = (new BillingRepository($this->app->database()))->listActivePlans();
-        } catch (\Throwable $ignored) {
-        }
-
         return $this->render('public/pricing', [
             'title' => $this->trans('site.pricing_title') . ' — QRNova',
-            'plans' => $plans,
+            'plans' => $this->publicPlans(),
         ], 'layouts/public');
+    }
+
+    /**
+     * Serves the Web App Manifest with the strict application/manifest+json MIME type.
+     * Prevents HTML 404 SyntaxError when Apache rewrites the request through index.php.
+     *
+     * @param array<string, string> $params
+     */
+    public function manifest(Request $request, array $params = []): Response
+    {
+        $file = dirname(__DIR__, 2) . '/public/manifest.webmanifest';
+        $json = is_file($file) ? (string) file_get_contents($file) : '';
+        if ($json === '' || json_decode($json, true) === null) {
+            $json = (string) json_encode([
+                'name' => 'QRNova — QR & Barcode SaaS',
+                'short_name' => 'QRNova',
+                'description' => 'Professional QR Code & Barcode Generator with Arabic, French, and English support.',
+                'start_url' => './',
+                'scope' => './',
+                'display' => 'standalone',
+                'orientation' => 'any',
+                'background_color' => '#F4F8FF',
+                'theme_color' => '#1455A0',
+                'lang' => $this->app->translator()->locale(),
+                'dir' => $this->app->translator()->direction(),
+                'icons' => [[
+                    'src' => 'assets/icons/qrnova-icon.svg',
+                    'sizes' => '192x192 512x512 any',
+                    'type' => 'image/svg+xml',
+                    'purpose' => 'any maskable',
+                ]],
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        }
+
+        return new Response($json, 200, [
+            'Content-Type' => 'application/manifest+json; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
+     * Serves the PWA Service Worker with application/javascript MIME type.
+     * Prevents "unsupported MIME type ('text/html')" when rewritten through index.php.
+     *
+     * @param array<string, string> $params
+     */
+    public function serviceWorker(Request $request, array $params = []): Response
+    {
+        $file = dirname(__DIR__, 2) . '/public/sw.js';
+        $script = is_file($file) ? (string) file_get_contents($file) : "'use strict'; self.addEventListener('fetch', function(){});";
+
+        return new Response($script, 200, [
+            'Content-Type' => 'application/javascript; charset=UTF-8',
+            'Service-Worker-Allowed' => '/',
+            'Cache-Control' => 'no-cache',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
+     * Loads active plans from MySQL, falling back to the canonical catalog
+     * matching database/seeders/002_complete_seed.sql when unseeded or unavailable.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function publicPlans(): array
+    {
+        try {
+            $plans = (new BillingRepository($this->app->database()))->listActivePlans();
+            if (!empty($plans)) {
+                return $plans;
+            }
+        } catch (\Throwable $ignored) {
+            // Fall through to canonical default catalog so public pages stay complete
+        }
+
+        return [
+            [
+                'slug' => 'free',
+                'name' => 'Free',
+                'description' => 'Starter plan with static QR codes and basic barcodes',
+                'price' => 0.00,
+                'currency' => 'DZD',
+                'billing_period' => 'free',
+                'storage_limit_bytes' => 104857600,
+                'active_qr_limit' => 10,
+                'retention_days' => 15,
+                'dynamic_qr_enabled' => 0,
+                'analytics_enabled' => 0,
+                'svg_pdf_export_enabled' => 0,
+                'priority_support' => 0,
+                'api_access_enabled' => 0,
+            ],
+            [
+                'slug' => 'pro',
+                'name' => 'Pro',
+                'description' => 'Dynamic QR codes, analytics, SVG & PDF exports',
+                'price' => 1500.00,
+                'currency' => 'DZD',
+                'billing_period' => 'monthly',
+                'storage_limit_bytes' => 5368709120,
+                'active_qr_limit' => 200,
+                'retention_days' => 180,
+                'dynamic_qr_enabled' => 1,
+                'analytics_enabled' => 1,
+                'svg_pdf_export_enabled' => 1,
+                'priority_support' => 1,
+                'api_access_enabled' => 0,
+            ],
+            [
+                'slug' => 'business',
+                'name' => 'Business',
+                'description' => 'High-volume QR/Barcode management, reports & API architecture',
+                'price' => 4500.00,
+                'currency' => 'DZD',
+                'billing_period' => 'monthly',
+                'storage_limit_bytes' => 53687091200,
+                'active_qr_limit' => 2000,
+                'retention_days' => 365,
+                'dynamic_qr_enabled' => 1,
+                'analytics_enabled' => 1,
+                'svg_pdf_export_enabled' => 1,
+                'priority_support' => 1,
+                'api_access_enabled' => 1,
+            ],
+        ];
     }
 
     /** @param array<string, string> $params */

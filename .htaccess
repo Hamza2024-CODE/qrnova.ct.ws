@@ -1,9 +1,18 @@
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+    AddType application/javascript .js
+    AddType image/svg+xml .svg
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
     # Block direct HTTP access to sensitive directories and files
     RewriteRule ^(app|bootstrap|config|database|deploy|docs|mobile|resources|routes|storage|tests|\.git)(/|$) - [F,L,NC]
     RewriteRule ^(\.env|\.env\..*|\.gitignore|README\.md|composer\.(json|lock))$ - [F,L,NC]
+
+    # Explicitly route PWA files through public/
+    RewriteRule ^(manifest\.webmanifest|sw\.js)$ public/$1 [L]
 
     # Route remaining requests into public/ when deployed at domain root
     RewriteCond %{REQUEST_URI} !^/public/

@@ -24,7 +24,7 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
     <meta name="description" content="<?= e($translator->trans('site.hero_desc')) ?>">
     <title><?= e($title ?? $translator->trans('app.name')) ?></title>
     <link rel="manifest" href="<?= e($manifestUrl) ?>">
-    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>">
+    <link rel="stylesheet" href="<?= e(Url::asset('css/app.css', $basePath)) ?>?v=2">
 </head>
 <body class="qn-body">
     <div class="qn-header-wrap">
@@ -140,6 +140,6 @@ $manifestUrl = Url::to('manifest.webmanifest', $basePath);
         </div>
     </footer>
 
-    <script src="<?= e(Url::asset('js/app.js', $basePath)) ?>" defer></script>
+    <script src="<?= e(Url::asset('js/app.js', $basePath)) ?>?v=2" defer></script>
 </body>
 </html>

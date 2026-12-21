@@ -266,6 +266,31 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         $t->assertContains('Hamza Boubakar Seddik', $devResp->content());
         $dlResp = $app->handle(new Request('GET', '/download'));
         $t->assertContains('qn-pwa-install', $dlResp->content());
+
+        $featResp = $app->handle(new Request('GET', '/features'));
+        $t->assertContains('EAN-13', $featResp->content());
+        $t->assertContains('vCard', $featResp->content());
+        $t->assertContains('PDF', $featResp->content());
+
+        $manifestResp = $app->handle(new Request('GET', '/manifest.webmanifest'));
+        $t->assertSame(200, $manifestResp->statusCode());
+        $t->assertContains('application/manifest+json', $manifestResp->header('Content-Type'));
+        $manifestJson = json_decode($manifestResp->content(), true);
+        $t->assertTrue(is_array($manifestJson) && ($manifestJson['short_name'] ?? '') === 'QRNova');
+
+        $swResp = $app->handle(new Request('GET', '/sw.js'));
+        $t->assertSame(200, $swResp->statusCode());
+        $t->assertContains('application/javascript', $swResp->header('Content-Type'));
+        $t->assertSame('/', $swResp->header('Service-Worker-Allowed'));
+
+        // Pricing must render Free / Pro / Business even if DB plans table is empty
+        $app->database()->execute('DELETE FROM plans');
+        $priceResp = $app->handle(new Request('GET', '/pricing'));
+        $t->assertSame(200, $priceResp->statusCode());
+        $t->assertContains('Free', $priceResp->content());
+        $t->assertContains('Pro', $priceResp->content());
+        $t->assertContains('Business', $priceResp->content());
+        $t->assertContains('1,500', $priceResp->content());
     });
 
     $t->test('Admin login enforces TOTP MFA challenge and single-use recovery code', static function (TestRunner $t) use ($createSeededApp): void {
