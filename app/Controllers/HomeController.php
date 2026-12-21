@@ -430,11 +430,16 @@ final class HomeController extends BaseController
         $service = new \App\Services\FileLifecycleService($this->app);
         $result = $service->readDistributedPdf($uuid);
         $meta = $result['metadata'];
-        $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', (string) ($meta['original_filename'] ?? 'document.pdf')) ?? 'document.pdf';
+        $origName = (string) ($meta['original_filename'] ?? 'document.pdf');
+        $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $origName) ?? 'document.pdf';
+        $encodedName = rawurlencode($origName);
 
         return new Response($result['contents'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $safeName . '"',
+            'Content-Disposition' => 'inline; filename="' . $safeName . '"; filename*=UTF-8\'\'' . $encodedName,
+            'Content-Length' => (string) strlen($result['contents']),
+            'Accept-Ranges' => 'bytes',
+            'Cache-Control' => 'private, max-age=0, must-revalidate',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
