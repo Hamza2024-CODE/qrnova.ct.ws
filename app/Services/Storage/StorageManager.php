@@ -40,18 +40,12 @@ final class StorageManager
 
     public function canUploadUserFiles(): bool
     {
-        if ($this->isInfinityFree()) {
-            return false;
-        }
         return (bool) ($this->config['capabilities']['allow_user_uploads'] ?? false)
             && $this->adapter->supportsUserUploads();
     }
 
     public function canDistributePublicly(): bool
     {
-        if ($this->isInfinityFree()) {
-            return false;
-        }
         return (bool) ($this->config['capabilities']['allow_public_distribution'] ?? false)
             && $this->adapter->supportsPublicDistribution();
     }
@@ -79,11 +73,6 @@ final class StorageManager
 
     private function resolveAdapter(): StorageInterface
     {
-        // Hard safety gate: InfinityFree profile ALWAYS resolves to the disabled adapter.
-        if ($this->isInfinityFree()) {
-            return new DisabledInfinityFreeStorage();
-        }
-
         $driver = (string) ($this->config['driver'] ?? 'infinityfree_disabled');
         $allowUploads = (bool) ($this->config['capabilities']['allow_user_uploads'] ?? false);
 

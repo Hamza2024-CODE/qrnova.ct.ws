@@ -31,13 +31,13 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         $t->assertSame(1, (int) ($countRow['cnt'] ?? 0));
     });
 
-    $t->test('StorageManager unconditionally disables uploads on InfinityFree profile', static function (TestRunner $t): void {
+    $t->test('StorageManager defaults to disabled adapter and honors explicit storage flags', static function (TestRunner $t) use ($basePath): void {
         $manager = new StorageManager([
             'deployment_profile' => 'infinityfree',
-            'driver' => 'local_development',
+            'driver' => 'infinityfree_disabled',
             'capabilities' => [
-                'allow_user_uploads' => true,
-                'allow_public_distribution' => true,
+                'allow_user_uploads' => false,
+                'allow_public_distribution' => false,
                 'cron_supported' => true,
             ],
         ]);
@@ -51,6 +51,25 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         $t->assertThrows(StorageCapabilityException::class, static function () use ($manager): void {
             $manager->adapter()->put('test.txt', 'hello', 'text/plain');
         });
+
+        // When explicitly enabled via .env driver & capability flags, ApprovedProductionStorage activates
+        $tmpRoot = $basePath . '/storage/temporary/test_override_' . bin2hex(random_bytes(4));
+        $enabled = new StorageManager([
+            'deployment_profile' => 'infinityfree',
+            'driver' => 'approved_production',
+            'capabilities' => [
+                'allow_user_uploads' => true,
+                'allow_public_distribution' => true,
+                'cron_supported' => false,
+            ],
+            'drivers' => [
+                'approved_production' => ['root' => $tmpRoot],
+            ],
+        ]);
+        $t->assertTrue($enabled->canUploadUserFiles());
+        $t->assertTrue($enabled->canDistributePublicly());
+        $t->assertFalse($enabled->isCronSupported());
+        @rmdir($tmpRoot);
     });
 
     $t->test('LocalDevelopmentStorage works privately only when explicitly enabled', static function (TestRunner $t) use ($basePath): void {

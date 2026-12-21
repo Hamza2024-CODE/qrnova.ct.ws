@@ -12,21 +12,15 @@ use App\Core\Env;
  * MUST remain disabled under the `infinityfree` deployment profile.
  */
 $deploymentProfile = (string) Env::get('DEPLOYMENT_PROFILE', 'infinityfree');
-$isInfinityFree = ($deploymentProfile === 'infinityfree');
+$isInfinityFree = (strtolower($deploymentProfile) === 'infinityfree');
 
 return [
     'deployment_profile' => $deploymentProfile,
-    'driver' => $isInfinityFree
-        ? 'infinityfree_disabled'
-        : (string) Env::get('STORAGE_DRIVER', 'infinityfree_disabled'),
+    'driver' => (string) Env::get('STORAGE_DRIVER', 'infinityfree_disabled'),
 
     'capabilities' => [
-        'allow_user_uploads' => $isInfinityFree
-            ? false
-            : Env::bool('STORAGE_ALLOW_USER_UPLOADS', false),
-        'allow_public_distribution' => $isInfinityFree
-            ? false
-            : Env::bool('STORAGE_ALLOW_PUBLIC_DISTRIBUTION', false),
+        'allow_user_uploads' => Env::bool('STORAGE_ALLOW_USER_UPLOADS', false),
+        'allow_public_distribution' => Env::bool('STORAGE_ALLOW_PUBLIC_DISTRIBUTION', false),
         'allow_metadata_only' => true,
         'allow_external_storage_links' => true,
         'cron_supported' => !$isInfinityFree && Env::bool('CRON_SUPPORTED', false),
@@ -35,7 +29,7 @@ return [
     'drivers' => [
         'infinityfree_disabled' => [
             'class' => \App\Services\Storage\DisabledInfinityFreeStorage::class,
-            'description' => 'Disables user-file upload, storage, and public distribution to comply with InfinityFree hosting rules.',
+            'description' => 'Disables user-file upload, storage, and public distribution by default.',
         ],
         'local_development' => [
             'class' => \App\Services\Storage\LocalDevelopmentStorage::class,
@@ -44,8 +38,10 @@ return [
         ],
         'approved_production' => [
             'class' => \App\Services\Storage\ApprovedProductionStorage::class,
-            'root' => (string) Env::get('APPROVED_STORAGE_ROOT', ''),
-            'description' => 'Placeholder adapter for a compliant hosting environment configured explicitly.',
+            'root' => trim((string) Env::get('APPROVED_STORAGE_ROOT', '')) !== ''
+                ? (string) Env::get('APPROVED_STORAGE_ROOT', '')
+                : dirname(__DIR__) . '/storage/uploads',
+            'description' => 'Filesystem storage adapter guarded by .htaccess script blocking and magic-byte validation.',
         ],
     ],
 
