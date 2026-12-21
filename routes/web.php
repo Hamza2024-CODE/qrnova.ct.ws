@@ -20,6 +20,7 @@ $router->get('/pdf/{uuid}', [HomeController::class, 'servePdf'], 'pdf.serve');
 $router->get('/pricing', [HomeController::class, 'pricing'], 'pricing');
 $router->get('/developer', [HomeController::class, 'developer'], 'developer');
 $router->get('/download', [HomeController::class, 'download'], 'download');
+$router->get('/download/apk', [HomeController::class, 'downloadApk'], 'download.apk');
 $router->get('/contact', [HomeController::class, 'contact'], 'contact');
 $router->post('/contact', [HomeController::class, 'submitContact'], 'contact.submit', ['csrf']);
 

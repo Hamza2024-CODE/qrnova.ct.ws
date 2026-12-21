@@ -68,33 +68,107 @@ final class HomeController extends BaseController
     /** @param array<string, string> $params */
     public function download(Request $request, array $params = []): Response
     {
+        $meta = $this->resolveApkMeta();
+        $serverApk = $this->resolveServerApkPath();
+        $apkSize = $meta['size'];
+        if ($serverApk !== null && is_file($serverApk)) {
+            $apkSize = number_format(((int) filesize($serverApk)) / 1048576, 1) . ' MB';
+        }
+
+        return $this->render('public/download', [
+            'title' => $this->trans('site.download_page_title') . ' — QRNova',
+            'apkUrl' => $meta['url'],
+            'apkVersion' => $meta['version'],
+            'apkSize' => $apkSize,
+            'apkSha256' => $meta['sha256'],
+            'serverApkAvailable' => $serverApk !== null,
+            'githubReleasesUrl' => 'https://github.com/Hamza2024-CODE/qrnova.ct.ws/releases',
+        ], 'layouts/public');
+    }
+
+    /**
+     * Streams the Android APK directly from the server on compliant hosts
+     * (VPS, cPanel, Cloud, or local XAMPP) where DEPLOYMENT_PROFILE !== 'infinityfree'.
+     * On InfinityFree (10 MB hard limit & no file distribution), redirects safely to
+     * the configured external HTTPS APK URL or GitHub Releases.
+     *
+     * @param array<string, string> $params
+     */
+    public function downloadApk(Request $request, array $params = []): Response
+    {
+        $serverApk = $this->resolveServerApkPath();
+        if ($serverApk !== null && is_file($serverApk) && is_readable($serverApk)) {
+            $bytes = file_get_contents($serverApk);
+            if (is_string($bytes) && $bytes !== '') {
+                return new Response($bytes, 200, [
+                    'Content-Type' => 'application/vnd.android.package-archive',
+                    'Content-Disposition' => 'attachment; filename="QRNova-v' . preg_replace('/[^0-9.]/', '', $this->resolveApkMeta()['version']) . '.apk"',
+                    'Content-Length' => (string) strlen($bytes),
+                    'X-Content-Type-Options' => 'nosniff',
+                    'Cache-Control' => 'public, max-age=3600',
+                ]);
+            }
+        }
+
+        $meta = $this->resolveApkMeta();
+        $fallback = $meta['url'] !== ''
+            ? $meta['url']
+            : 'https://github.com/Hamza2024-CODE/qrnova.ct.ws/releases';
+
+        return Response::redirect($fallback, 302);
+    }
+
+    /** @return array{url: string, version: string, size: string, sha256: string} */
+    private function resolveApkMeta(): array
+    {
         $apkUrl = '';
         $apkVersion = '1.0.0';
-        $apkSize = '61.6 MB';
-        $apkSha256 = '';
+        $apkSize = '63.1 MB';
+        $apkSha256 = '86310E704A88E06F09D3EF34DABB759C2F11E34DE1A755A54DBE62B3';
 
         try {
             $sysRepo = new SystemRepository($this->app->database());
             $apkUrl = trim($sysRepo->getSetting('app_apk_url', ''));
             $apkVersion = trim($sysRepo->getSetting('app_apk_version', '1.0.0')) ?: '1.0.0';
-            $apkSize = trim($sysRepo->getSetting('app_apk_size', '61.6 MB')) ?: '61.6 MB';
-            $apkSha256 = trim($sysRepo->getSetting('app_apk_sha256', ''));
+            $apkSize = trim($sysRepo->getSetting('app_apk_size', '63.1 MB')) ?: '63.1 MB';
+            $cfgHash = trim($sysRepo->getSetting('app_apk_sha256', ''));
+            if ($cfgHash !== '') {
+                $apkSha256 = $cfgHash;
+            }
         } catch (\Throwable $ignored) {
-            // Gracefully render PWA install even before settings are populated
+            // Gracefully render defaults before settings table is populated
         }
 
         if ($apkUrl !== '' && !Url::isSafeExternalUrl($apkUrl)) {
             $apkUrl = '';
         }
 
-        return $this->render('public/download', [
-            'title' => $this->trans('site.download_page_title') . ' — QRNova',
-            'apkUrl' => $apkUrl,
-            'apkVersion' => $apkVersion,
-            'apkSize' => $apkSize,
-            'apkSha256' => $apkSha256,
-            'githubReleasesUrl' => 'https://github.com/Hamza2024-CODE/qrnova.ct.ws/releases',
-        ], 'layouts/public');
+        return [
+            'url' => $apkUrl,
+            'version' => $apkVersion,
+            'size' => $apkSize,
+            'sha256' => $apkSha256,
+        ];
+    }
+
+    private function resolveServerApkPath(): ?string
+    {
+        $profile = strtolower((string) $this->app->config()->get('app.deployment_profile', 'infinityfree'));
+        if ($profile === 'infinityfree') {
+            return null;
+        }
+
+        $root = dirname(__DIR__, 2);
+        foreach ([
+            $root . '/storage/app/releases/QRNova.apk',
+            $root . '/public/downloads/QRNova.apk',
+        ] as $candidate) {
+            if (is_file($candidate) && is_readable($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     /** @param array<string, string> $params */

@@ -266,6 +266,10 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         $t->assertContains('Hamza Boubakar Seddik', $devResp->content());
         $dlResp = $app->handle(new Request('GET', '/download'));
         $t->assertContains('qn-pwa-install', $dlResp->content());
+        $t->assertContains('63.1 MB', $dlResp->content());
+        $apkRedirect = $app->handle(new Request('GET', '/download/apk'));
+        $t->assertSame(302, $apkRedirect->statusCode());
+        $t->assertContains('github.com/Hamza2024-CODE/qrnova.ct.ws/releases', $apkRedirect->header('Location'));
 
         $featResp = $app->handle(new Request('GET', '/features'));
         $t->assertContains('EAN-13', $featResp->content());

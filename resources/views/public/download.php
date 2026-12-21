@@ -5,12 +5,21 @@
 /** @var string $apkVersion */
 /** @var string $apkSize */
 /** @var string $apkSha256 */
+/** @var bool $serverApkAvailable */
 /** @var string $githubReleasesUrl */
 use App\Helpers\Icon;
 $locale = $translator->locale();
 $isAr = $locale === 'ar';
 $isFr = $locale === 'fr';
-$downloadHref = $apkUrl !== '' ? $apkUrl : $githubReleasesUrl;
+$hasDirectServer = !empty($serverApkAvailable);
+$downloadHref = $hasDirectServer
+    ? $router->route('download.apk')
+    : ($apkUrl !== '' ? $apkUrl : $githubReleasesUrl);
+$downloadLabel = $hasDirectServer
+    ? ($isAr ? "تحميل مباشر من السيرفر (v{$apkVersion})" : ($isFr ? "Télécharger depuis le serveur (v{$apkVersion})" : "Direct Server Download (v{$apkVersion})"))
+    : ($apkUrl !== ''
+        ? ($isAr ? "تحميل Android APK (v{$apkVersion})" : ($isFr ? "Télécharger APK (v{$apkVersion})" : "Download Android APK (v{$apkVersion})"))
+        : ($isAr ? 'تحميل Android APK عبر GitHub' : ($isFr ? 'Télécharger APK via GitHub' : 'Download APK via GitHub')));
 ?>
 <section class="qn-hero qn-hero--split">
     <div>
@@ -27,16 +36,19 @@ $downloadHref = $apkUrl !== '' ? $apkUrl : $githubReleasesUrl;
         </p>
 
         <div class="qn-hero__actions">
-            <a href="<?= e($downloadHref) ?>" target="_blank" rel="noopener noreferrer" class="qn-btn qn-btn--primary qn-btn--lg">
-                <?= Icon::svg('download', 18) ?>
-                <?= $apkUrl !== ''
-                    ? ($isAr ? "تحميل Android APK (v{$apkVersion})" : "Download Android APK (v{$apkVersion})")
-                    : ($isAr ? 'تحميل عبر GitHub Releases' : 'Download via GitHub Releases') ?>
+            <a href="<?= e($downloadHref) ?>"<?= $hasDirectServer ? '' : ' target="_blank" rel="noopener noreferrer"' ?> class="qn-btn qn-btn--primary qn-btn--lg">
+                <?= Icon::svg('download', 18) ?> <?= e($downloadLabel) ?>
             </a>
             <button type="button" id="qn-pwa-install" class="qn-btn qn-btn--teal qn-btn--lg">
                 <?= Icon::svg('zap', 18) ?> <?= $isAr ? 'تثبيت كتطبيق ويب (PWA)' : ($isFr ? 'Installer en PWA' : 'Install Web App (PWA)') ?>
             </button>
         </div>
+        <?php if ($hasDirectServer && $apkUrl !== ''): ?>
+            <p class="qn-muted qn-mt-16 qn-mb-0" style="font-size:0.84rem;">
+                <?= $isAr ? 'رابط بديل:' : 'Mirror:' ?>
+                <a href="<?= e($apkUrl) ?>" target="_blank" rel="noopener noreferrer">GitHub Releases / External HTTPS</a>
+            </p>
+        <?php endif; ?>
         <p id="qn-pwa-msg" class="qn-muted qn-mt-16 qn-mb-0" style="font-size:0.86rem;"></p>
     </div>
 
