@@ -25,6 +25,8 @@ $t = [
     'title' => $isAr ? 'الخطط والاشتراكات والفواتير' : ($isFr ? 'Plans, Paiements BaridiMob & Factures' : 'Plans, BaridiMob Payments & Invoices'),
     'sub' => $isAr ? 'اختر خطتك وقم بالتحويل عبر بريدي موب بالدينار الجزائري ثم أرسل مرجع المعاملة للتفعيل.' : ($isFr ? 'Choisissez votre plan, payez par BaridiMob en DZD puis envoyez la référence officielle.' : 'Choose your plan, transfer in DZD via BaridiMob, and submit the official reference for verification.'),
     'curr_plan' => $isAr ? 'الخطة النشطة حالياً' : ($isFr ? 'Plan actif actuel' : 'Current Active Plan'),
+    'curr_plan_lbl' => $isAr ? 'الخطة الحالية' : ($isFr ? 'Plan actuel' : 'Current Plan'),
+    'select_plan' => $isAr ? 'اختيار هذه الخطة' : ($isFr ? 'Choisir ce plan' : 'Select This Plan'),
     'status' => $isAr ? 'الحالة' : ($isFr ? 'Statut' : 'Status'),
     'ends' => $isAr ? 'تنتهي في' : ($isFr ? 'Expire le' : 'Ends'),
     'unlimited' => $isAr ? 'مفتوحة (مجانية)' : ($isFr ? 'Illimité (Gratuit)' : 'Unlimited (Free)'),
@@ -74,7 +76,7 @@ $t = [
         $isCurrent = $slug === $activeSlug;
         $isPro = $slug === 'pro';
         ?>
-        <article class="qn-card <?= $isPro ? 'qn-card--featured' : '' ?>" style="padding:20px;">
+        <article class="qn-card <?= $isPro ? 'qn-card--featured' : '' ?>" style="padding:20px; display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 <h3 class="qn-mt-0 qn-mb-0"><?= e((string) $plan['name']) ?></h3>
                 <?php if ($isCurrent): ?>
@@ -89,11 +91,16 @@ $t = [
                     <small class="qn-muted" style="font-size:0.8rem;">/ <?= e($translator->trans('site.per_month')) ?></small>
                 <?php endif; ?>
             </div>
-            <ul class="qn-feature-list qn-mb-0" style="font-size:0.85rem;">
+            <ul class="qn-feature-list" style="font-size:0.85rem; flex:1; margin-bottom:14px;">
                 <li><?= Icon::svg('check', 15) ?> <strong><?= number_format((int) $plan['active_qr_limit']) ?></strong> <?= $isAr ? 'رمز QR نشط' : 'active QR' ?></li>
                 <li><?= Icon::svg('check', 15) ?> <?= !empty($plan['dynamic_qr_enabled']) ? ($isAr ? 'رموز ديناميكية وإحصائيات' : 'Dynamic QR & Analytics') : ($isAr ? 'رموز ثابتة وباركود' : 'Static QR & Barcodes') ?></li>
                 <li><?= Icon::svg('check', 15) ?> <?= !empty($plan['svg_pdf_export_enabled']) ? ($isAr ? 'تصدير SVG و PNG و PDF' : 'SVG, PNG & PDF') : 'PNG' ?></li>
             </ul>
+            <?php if (!$isCurrent && (float) $plan['price'] > 0): ?>
+                <button type="button" class="qn-btn <?= $isPro ? 'qn-btn--teal' : 'qn-btn--primary' ?> qn-btn--sm qn-btn--block" data-select-plan="<?= (int) $plan['id'] ?>">
+                    <?= Icon::svg('credit-card', 15) ?> <?= e($t['select_plan']) ?>
+                </button>
+            <?php endif; ?>
         </article>
     <?php endforeach; ?>
 </div>
@@ -103,7 +110,7 @@ $t = [
         <h2 class="qn-mt-0" style="font-size:1.08rem;"><?= e($t['curr_plan']) ?></h2>
         <div class="qn-kv-list">
             <div class="qn-kv-row">
-                <span class="qn-muted"><?= e($t['plan_lbl']) ?></span>
+                <span class="qn-muted"><?= e($t['curr_plan_lbl']) ?></span>
                 <strong><?= e((string) ($activeSub['plan_name'] ?? 'Free')) ?></strong>
             </div>
             <div class="qn-kv-row">
@@ -141,7 +148,7 @@ $t = [
     </section>
 </div>
 
-<section class="qn-card qn-mb-16" style="background:var(--qn-surface-strong);">
+<section class="qn-card qn-mb-16" id="qn-pay-form" style="background:var(--qn-surface-strong);">
     <h2 class="qn-mt-0" style="font-size:1.1rem;"><?= e($t['form_t']) ?></h2>
     <form method="post" action="<?= e($router->route('dashboard.billing.pay')) ?>">
         <?= $csrf->inputField() ?>

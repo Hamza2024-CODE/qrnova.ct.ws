@@ -148,6 +148,25 @@
         });
     }
 
+    // Billing plan card quick-select buttons
+    document.querySelectorAll('[data-select-plan]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var planId = btn.getAttribute('data-select-plan');
+            var select = document.getElementById('pay-plan');
+            var formSection = document.getElementById('qn-pay-form');
+            var refInput = document.getElementById('pay-ref');
+            if (select && planId) {
+                select.value = planId;
+            }
+            if (formSection && formSection.scrollIntoView) {
+                formSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (refInput) {
+                setTimeout(function () { refInput.focus(); }, 300);
+            }
+        });
+    });
+
     // Copy-to-clipboard buttons (e.g. BaridiMob RIP)
     document.querySelectorAll('[data-copy]').forEach(function (btn) {
         btn.addEventListener('click', function () {
