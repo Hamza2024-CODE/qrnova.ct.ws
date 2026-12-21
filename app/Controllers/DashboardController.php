@@ -64,6 +64,163 @@ final class DashboardController extends BaseController
     }
 
     /** @param array<string, string> $params */
+    public function pdfQr(Request $request, array $params = []): Response
+    {
+        $uid = $this->userId();
+        $db = $this->app->database();
+        $storage = $this->app->storage();
+        $entitlements = (new BillingService($this->app))->entitlementsForUser($uid);
+        $pdfItems = (new QrRepository($db))->listByUser($uid, 'pdf', '', 20, 0);
+
+        return $this->render('dashboard/pdf_qr', [
+            'title' => 'PDF → QR Code — QRNova',
+            'canUpload' => $storage->canUploadUserFiles(),
+            'canDistribute' => $storage->canDistributePublicly(),
+            'capabilities' => $storage->capabilityReport(),
+            'maxMb' => (int) round(((int) $this->app->config()->get('storage.limits.max_file_size_bytes', 52428800)) / 1048576),
+            'entitlements' => $entitlements,
+            'pdfItems' => $pdfItems,
+            'previewSvg' => $this->app->session()->getFlash('pdf_qr_preview_svg'),
+            'lastUuid' => $this->app->session()->getFlash('pdf_qr_last_uuid'),
+            'lastFileName' => $this->app->session()->getFlash('pdf_qr_last_name'),
+            'success' => $this->app->session()->getFlash('success'),
+            'error' => $this->app->session()->getFlash('error'),
+        ], 'layouts/dashboard');
+    }
+
+    /**
+     * Handles real drag-and-drop PDF uploads (up to 50 MB) ONLY on approved/local hosts.
+     * On InfinityFree, strictly returns 501 StorageCapabilityException without storing files.
+     *
+     * @param array<string, string> $params
+     */
+    public function uploadPdfQr(Request $request, array $params = []): Response
+    {
+        $storage = $this->app->storage();
+        if (!$storage->canUploadUserFiles()) {
+            throw new \App\Exceptions\StorageCapabilityException(
+                'Direct PDF upload is disabled on InfinityFree hosting to comply with Terms of Service (10 MB limit & no file hosting). Use the PDF Link → QR tab with Google Drive, Dropbox, or OneDrive.'
+            );
+        }
+
+        $uid = $this->userId();
+        $file = $_FILES['pdf_file'] ?? null;
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $this->app->session()->flash('error', 'Please select a valid PDF file (max 50 MB).');
+            return $this->redirectToRoute('dashboard.pdf_qr');
+        }
+
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        $origName = basename((string) ($file['name'] ?? 'document.pdf'));
+        $contents = ($tmpPath !== '' && is_file($tmpPath)) ? file_get_contents($tmpPath) : false;
+        if (!is_string($contents) || $contents === '') {
+            $this->app->session()->flash('error', 'Uploaded PDF file could not be read.');
+            return $this->redirectToRoute('dashboard.pdf_qr');
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $detectedMime = (string) $finfo->buffer($contents);
+        if ($detectedMime !== 'application/pdf') {
+            $this->app->session()->flash('error', 'Only genuine PDF documents (application/pdf) are allowed.');
+            return $this->redirectToRoute('dashboard.pdf_qr');
+        }
+
+        $entitlements = (new BillingService($this->app))->entitlementsForUser($uid);
+        $retentionDays = (int) ($entitlements['retention_days'] ?? 15);
+        $title = trim((string) $request->input('title', pathinfo($origName, PATHINFO_FILENAME)));
+        $fg = QrService::sanitizeHex((string) $request->input('fg', '#1455A0'), '#1455A0');
+
+        try {
+            $fileSvc = new \App\Services\FileLifecycleService($this->app);
+            $stored = $fileSvc->storePrivateFile($uid, $origName, $contents, 'application/pdf', $retentionDays);
+            $fileId = $fileSvc->findFileIdByUuid((string) $stored['public_uuid']);
+            $targetUrl = rtrim((string) $this->app->config()->get('app.url', 'http://localhost'), '/') . '/pdf/' . $stored['public_uuid'];
+
+            $qrUuid = Uuid::v4();
+            $config = ['fg' => $fg, 'bg' => '#FFFFFF', 'ec' => 'M', 'dot_style' => 'rounded', 'frame' => 'SCAN PDF', 'margin' => 4];
+            $svg = (new QrService())->renderSvg($targetUrl, $config);
+
+            (new QrRepository($this->app->database()))->create([
+                'user_id' => $uid,
+                'file_id' => $fileId,
+                'public_uuid' => $qrUuid,
+                'type' => 'pdf',
+                'title' => $title !== '' ? $title : $origName,
+                'payload' => $targetUrl,
+                'destination_url' => $targetUrl,
+                'qr_configuration' => (string) json_encode($config),
+                'is_dynamic' => 1,
+                'status' => 'active',
+                'expires_at' => $stored['expires_at'],
+            ]);
+
+            (new SystemRepository($this->app->database()))->logActivity($uid, 'pdf_qr_created', "Uploaded PDF & generated QR: {$origName}");
+            $this->app->session()->flash('pdf_qr_preview_svg', $svg);
+            $this->app->session()->flash('pdf_qr_last_uuid', $qrUuid);
+            $this->app->session()->flash('pdf_qr_last_name', $origName);
+            $this->app->session()->flash('success', "PDF uploaded and QR Code generated! Expires: {$stored['expires_at']} UTC.");
+        } catch (\Throwable $e) {
+            $this->app->session()->flash('error', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('dashboard.pdf_qr');
+    }
+
+    /**
+     * Works on EVERY host including InfinityFree: turns any authorized HTTPS PDF link
+     * (Google Drive, Dropbox, OneDrive, personal site) into a real printable QR Code.
+     *
+     * @param array<string, string> $params
+     */
+    public function createPdfLinkQr(Request $request, array $params = []): Response
+    {
+        $uid = $this->userId();
+        $url = trim((string) $request->input('pdf_url', ''));
+        $title = trim((string) $request->input('title', 'PDF Document'));
+        $fg = QrService::sanitizeHex((string) $request->input('fg', '#1455A0'), '#1455A0');
+        $frame = trim((string) $request->input('frame', 'SCAN PDF'));
+        $isDynamic = !empty($request->input('is_dynamic'));
+
+        try {
+            $payload = QrPayloadBuilder::build('pdf', ['url' => $url]);
+            $entitlements = (new BillingService($this->app))->entitlementsForUser($uid);
+            if ($isDynamic && empty($entitlements['dynamic_qr_enabled'])) {
+                $isDynamic = false;
+            }
+
+            $qrUuid = Uuid::v4();
+            $encodePayload = $isDynamic
+                ? rtrim((string) $this->app->config()->get('app.url', 'http://localhost'), '/') . '/r/' . $qrUuid
+                : $payload;
+
+            $config = ['fg' => $fg, 'bg' => '#FFFFFF', 'ec' => 'M', 'dot_style' => 'rounded', 'frame' => $frame, 'margin' => 4];
+            $svg = (new QrService())->renderSvg($encodePayload, $config);
+
+            (new QrRepository($this->app->database()))->create([
+                'user_id' => $uid,
+                'public_uuid' => $qrUuid,
+                'type' => 'pdf',
+                'title' => $title !== '' ? $title : 'PDF Document',
+                'payload' => $payload,
+                'destination_url' => $isDynamic ? $payload : null,
+                'qr_configuration' => (string) json_encode($config),
+                'is_dynamic' => $isDynamic ? 1 : 0,
+                'status' => 'active',
+            ]);
+
+            (new SystemRepository($this->app->database()))->logActivity($uid, 'pdf_link_qr_created', "Created PDF Link QR: {$title}");
+            $this->app->session()->flash('pdf_qr_preview_svg', $svg);
+            $this->app->session()->flash('pdf_qr_last_uuid', $qrUuid);
+            $this->app->session()->flash('pdf_qr_last_name', $title);
+            $this->app->session()->flash('success', 'PDF QR Code generated and ready for print & download (SVG / PNG / PDF).');
+        } catch (\Throwable $e) {
+            $this->app->session()->flash('error', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('dashboard.pdf_qr');
+    }
+
+    /** @param array<string, string> $params */
     public function qrStudio(Request $request, array $params = []): Response
     {
         $db = $this->app->database();

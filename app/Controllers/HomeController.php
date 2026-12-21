@@ -168,6 +168,27 @@ final class HomeController extends BaseController
         return Response::redirect($destination, 302);
     }
 
+    /**
+     * Serves a stored PDF ONLY when the active deployment profile permits public distribution.
+     * On InfinityFree, this always throws StorageCapabilityException (HTTP 501).
+     *
+     * @param array<string, string> $params
+     */
+    public function servePdf(Request $request, array $params = []): Response
+    {
+        $uuid = (string) ($params['uuid'] ?? '');
+        $service = new \App\Services\FileLifecycleService($this->app);
+        $result = $service->readDistributedPdf($uuid);
+        $meta = $result['metadata'];
+        $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', (string) ($meta['original_filename'] ?? 'document.pdf')) ?? 'document.pdf';
+
+        return new Response($result['contents'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $safeName . '"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     /** @param array<string, string> $params */
     public function health(Request $request, array $params = []): Response
     {

@@ -9,6 +9,10 @@ use App\Controllers\DashboardController;
 $router->group(['prefix' => 'dashboard', 'middleware' => ['auth']], static function (\App\Core\Router $r): void {
     $r->get('/', [DashboardController::class, 'index'], 'dashboard.home');
 
+    $r->get('/pdf-qr', [DashboardController::class, 'pdfQr'], 'dashboard.pdf_qr');
+    $r->post('/pdf-qr/upload', [DashboardController::class, 'uploadPdfQr'], 'dashboard.pdf_qr.upload', ['csrf']);
+    $r->post('/pdf-qr/link', [DashboardController::class, 'createPdfLinkQr'], 'dashboard.pdf_qr.link', ['csrf']);
+
     $r->get('/qr/studio', [DashboardController::class, 'qrStudio'], 'dashboard.qr.studio');
     $r->post('/qr/create', [DashboardController::class, 'createQr'], 'dashboard.qr.create', ['csrf']);
     $r->get('/qr', [DashboardController::class, 'myQrCodes'], 'dashboard.qr.list');

@@ -57,7 +57,7 @@ final class FileLifecycleService extends BaseService
         }
 
         $sizeBytes = strlen($contents);
-        $maxFileSize = (int) $this->app->config()->get('storage.limits.max_file_size_bytes', 10485760);
+        $maxFileSize = (int) $this->app->config()->get('storage.limits.max_file_size_bytes', 52428800);
         if ($sizeBytes <= 0 || $sizeBytes > $maxFileSize) {
             throw new \InvalidArgumentException('File size exceeds allowed limit.');
         }
@@ -65,6 +65,11 @@ final class FileLifecycleService extends BaseService
         $ext = strtolower(pathinfo($originalFilename, PATHINFO_EXTENSION));
         if (!in_array($ext, self::ALLOWED_EXTENSIONS, true) || !in_array(strtolower($mimeType), self::ALLOWED_MIMES, true)) {
             throw new \InvalidArgumentException('Unsupported file type or MIME type.');
+        }
+
+        // Strict magic-byte validation for PDF uploads prevents disguised scripts/executables
+        if ($ext === 'pdf' && strncmp($contents, '%PDF-', 5) !== 0) {
+            throw new \InvalidArgumentException('Invalid PDF file header. Only genuine PDF documents are accepted.');
         }
 
         $quota = $this->reserveQuota($userId, $sizeBytes);
@@ -124,6 +129,46 @@ final class FileLifecycleService extends BaseService
         }
 
         return $this->app->storage()->adapter()->get((string) $row['storage_key']);
+    }
+
+    /**
+     * Returns metadata + file contents for a PDF record ONLY when public distribution is explicitly permitted
+     * by the active deployment profile (NEVER on InfinityFree).
+     *
+     * @return array{metadata: array<string, mixed>, contents: string}
+     */
+    public function readDistributedPdf(string $publicUuid): array
+    {
+        if (!$this->app->storage()->canDistributePublicly()) {
+            throw new StorageCapabilityException('Public PDF distribution is disabled on this hosting profile.');
+        }
+
+        $row = $this->app->database()->fetchOne(
+            "SELECT * FROM file_metadata WHERE public_uuid = ? AND mime_type = 'application/pdf' AND deleted_at IS NULL LIMIT 1",
+            [$publicUuid]
+        );
+        if ($row === null || (string) $row['status'] !== 'active') {
+            throw new \RuntimeException('PDF document not found or inactive.');
+        }
+        if (!empty($row['expires_at']) && strtotime((string) $row['expires_at']) < time()) {
+            throw new ForbiddenException('PDF link has expired.');
+        }
+
+        $contents = $this->app->storage()->adapter()->get((string) $row['storage_key']);
+        $this->app->database()->execute(
+            'UPDATE file_metadata SET download_count = download_count + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+            [(int) $row['id']]
+        );
+        return ['metadata' => $row, 'contents' => $contents];
+    }
+
+    public function findFileIdByUuid(string $publicUuid): ?int
+    {
+        $row = $this->app->database()->fetchOne(
+            'SELECT id FROM file_metadata WHERE public_uuid = ? AND deleted_at IS NULL LIMIT 1',
+            [$publicUuid]
+        );
+        return $row !== null ? (int) $row['id'] : null;
     }
 
     public function markDeletedForOwner(string $publicUuid, int $requesterId): void

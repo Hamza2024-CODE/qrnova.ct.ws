@@ -36,6 +36,7 @@ $isAdmin = in_array((string) $session->get('auth_user_role', ''), ['super_admin'
         <nav class="qn-sidebar__nav">
             <span class="qn-sidebar__group">Workspace</span>
             <a class="qn-sidebar__link" href="<?= e($router->route('dashboard.home')) ?>"><?= Icon::svg('home') ?> Overview</a>
+            <a class="qn-sidebar__link" href="<?= e($router->route('dashboard.pdf_qr')) ?>"><?= Icon::svg('file') ?> PDF &rarr; QR Code</a>
             <a class="qn-sidebar__link" href="<?= e($router->route('dashboard.qr.studio')) ?>"><?= Icon::svg('plus') ?> QR Studio</a>
             <a class="qn-sidebar__link" href="<?= e($router->route('dashboard.qr.list')) ?>"><?= Icon::svg('qr') ?> My QR Codes</a>
             <a class="qn-sidebar__link" href="<?= e($router->route('dashboard.barcode.studio')) ?>"><?= Icon::svg('barcode') ?> Barcode Studio</a>

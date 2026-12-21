@@ -849,6 +849,49 @@ a { color: var(--qn-primary); text-decoration: none; }
 .qn-error-code { font-size: 3.5rem; font-weight: 900; color: var(--qn-primary); }
 .qn-debug-box { text-align: start; background: var(--qn-surface-alt); border: 1px solid var(--qn-border-subtle); border-radius: 14px; padding: 14px; margin: 20px auto; overflow-x: auto; }
 
+/* Glassmorphism Drag & Drop PDF Zone */
+.qn-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    padding: 40px 24px;
+    border-radius: var(--qn-radius-lg);
+    border: 2px dashed rgba(20, 85, 160, 0.35);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(239, 246, 255, 0.56));
+    backdrop-filter: var(--qn-blur);
+    -webkit-backdrop-filter: var(--qn-blur);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+[data-theme="dark"] .qn-dropzone {
+    border-color: rgba(96, 165, 250, 0.42);
+    background: linear-gradient(145deg, rgba(20, 35, 64, 0.65), rgba(13, 27, 54, 0.55));
+}
+.qn-dropzone:hover,
+.qn-dropzone.is-dragover {
+    border-color: var(--qn-teal);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0, 150, 136, 0.16);
+}
+.qn-dropzone__icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(20, 85, 160, 0.14), rgba(0, 150, 136, 0.22));
+    color: var(--qn-primary);
+}
+[data-theme="dark"] .qn-dropzone__icon { color: #5EEAD4; }
+.qn-dropzone__title { font-size: 1.15rem; font-weight: 800; color: var(--qn-text); }
+.qn-dropzone__sub { font-size: 0.9rem; color: var(--qn-muted); }
+.qn-dropzone__status { font-size: 0.88rem; font-weight: 700; color: var(--qn-teal); min-height: 20px; }
+.qn-dropzone__status.is-error { color: var(--qn-danger); }
+
 /* Responsive Breakpoints (360px -> 4K) */
 @media (max-width: 1024px) {
     .qn-hero--split, .qn-studio { grid-template-columns: 1fr; }

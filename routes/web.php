@@ -13,6 +13,7 @@ $router->get('/offline', [HomeController::class, 'offline'], 'offline');
 $router->get('/sitemap.xml', [HomeController::class, 'sitemap'], 'sitemap');
 $router->get('/lang/{locale}', [HomeController::class, 'switchLocale'], 'locale.switch');
 $router->get('/r/{uuid}', [HomeController::class, 'redirectQr'], 'qr.redirect');
+$router->get('/pdf/{uuid}', [HomeController::class, 'servePdf'], 'pdf.serve');
 
 $router->get('/pricing', [HomeController::class, 'pricing'], 'pricing');
 $router->get('/developer', [HomeController::class, 'developer'], 'developer');

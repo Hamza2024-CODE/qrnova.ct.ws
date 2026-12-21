@@ -400,6 +400,58 @@ return static function (TestRunner $t, callable $bootstrap, string $basePath): v
         @rmdir($tmpRoot);
     });
 
+    $t->test('PDF-to-QR enforces InfinityFree block, validates %PDF- magic header, and works on Link->QR + local profile', static function (TestRunner $t) use ($createSeededApp, $basePath): void {
+        // 1. InfinityFree profile renders page cleanly, blocks direct upload & public PDF serve with 501
+        $infApp = $createSeededApp();
+        $user = (new AuthService($infApp))->register('Pdf User', 'pdf@qrnova.dz', 'Pass12345', 'ar', '127.0.0.1', 'Test');
+        $csrf = new \App\Helpers\Csrf($infApp->session());
+        $tok = $csrf->token();
+
+        $pageResp = $infApp->handle(new Request('GET', '/dashboard/pdf-qr'));
+        $t->assertSame(200, $pageResp->statusCode());
+        $t->assertContains('qn-pdf-dropzone', $pageResp->content());
+
+        $upResp = $infApp->handle(new Request('POST', '/dashboard/pdf-qr/upload', [], ['_csrf_token' => $tok]));
+        $t->assertSame(501, $upResp->statusCode(), 'Direct PDF upload must return 501 on InfinityFree.');
+
+        $serveResp = $infApp->handle(new Request('GET', '/pdf/00000000-0000-4000-8000-000000000001'));
+        $t->assertSame(501, $serveResp->statusCode(), 'Public PDF serve must return 501 on InfinityFree.');
+
+        // Link -> QR works even on InfinityFree
+        $linkResp = $infApp->handle(new Request('POST', '/dashboard/pdf-qr/link', [], [
+            '_csrf_token' => $tok,
+            'pdf_url' => 'https://drive.google.com/file/d/example123/view',
+            'title' => 'Menu 2026',
+            'frame' => 'SCAN PDF',
+        ]));
+        $t->assertSame(302, $linkResp->statusCode());
+        $t->assertSame(1, (new QrRepository($infApp->database()))->countByUser((int) $user['id']));
+
+        // 2. Local profile rejects spoofed .pdf without %PDF- magic bytes and allows genuine PDF
+        $tmpRoot = $basePath . '/storage/temporary/test_pdf_' . bin2hex(random_bytes(4));
+        $localApp = $createSeededApp();
+        $ref = new \ReflectionClass($localApp);
+        $prop = $ref->getProperty('storage');
+        $prop->setAccessible(true);
+        $prop->setValue($localApp, new \App\Services\Storage\StorageManager([
+            'deployment_profile' => 'local',
+            'driver' => 'local_development',
+            'capabilities' => ['allow_user_uploads' => true, 'allow_public_distribution' => false],
+            'drivers' => ['local_development' => ['root' => $tmpRoot]],
+        ]));
+
+        $lu = (new AuthService($localApp))->register('Local Pdf', 'lpdf@qrnova.dz', 'Pass12345', 'en', '127.0.0.1', 'Test');
+        $svc = new \App\Services\FileLifecycleService($localApp);
+        $t->assertThrows(\InvalidArgumentException::class, static function () use ($svc, $lu): void {
+            $svc->storePrivateFile((int) $lu['id'], 'evil.pdf', '<?php echo 1;', 'application/pdf');
+        });
+        $okPdf = $svc->storePrivateFile((int) $lu['id'], 'catalog.pdf', '%PDF-1.4 fake catalog', 'application/pdf', 15);
+        $t->assertSame('active', $okPdf['status']);
+        $svc->markDeletedForOwner($okPdf['public_uuid'], (int) $lu['id']);
+        @rmdir($tmpRoot . '/' . (int) $lu['id']);
+        @rmdir($tmpRoot);
+    });
+
     $t->test('Every registered controller route points to an existing method', static function (TestRunner $t) use ($createSeededApp): void {
         $app = $createSeededApp();
         $checked = 0;

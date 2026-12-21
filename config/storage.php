@@ -50,7 +50,7 @@ return [
     ],
 
     'limits' => [
-        'max_file_size_bytes' => Env::int('STORAGE_MAX_FILE_SIZE_BYTES', 10485760),
+        'max_file_size_bytes' => Env::int('STORAGE_MAX_FILE_SIZE_BYTES', 52428800), // 50 MB on approved hosts only
         'free_plan_quota_bytes' => 104857600, // 100 MB policy metadata
         'free_plan_retention_days' => 15,
     ],

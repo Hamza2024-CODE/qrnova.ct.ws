@@ -14,11 +14,12 @@ final class QrRepository extends BaseRepository
     public function create(array $data): int
     {
         $this->db->execute(
-            'INSERT INTO qr_codes (user_id, category_id, public_uuid, type, title, payload, destination_url, qr_configuration, is_dynamic, status, expires_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO qr_codes (user_id, category_id, file_id, public_uuid, type, title, payload, destination_url, qr_configuration, is_dynamic, status, expires_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 (int) $data['user_id'],
                 $data['category_id'] ?? null,
+                $data['file_id'] ?? null,
                 $data['public_uuid'],
                 $data['type'],
                 $data['title'],

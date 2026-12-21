@@ -39,6 +39,41 @@ use App\Helpers\Icon;
     </div>
 </section>
 
+<!-- Featured PDF to QR Drag & Drop Showcase -->
+<section class="qn-section">
+    <div class="qn-card qn-card--featured">
+        <div class="qn-hero--split" style="gap:28px;">
+            <div>
+                <span class="qn-badge qn-badge--teal"><?= Icon::svg('file', 14) ?> <?= $translator->locale() === 'ar' ? 'الميزة الأهم في QRNova' : 'Signature Feature' ?></span>
+                <h2 class="qn-section__title" style="margin-top:12px;">
+                    <?= $translator->locale() === 'ar'
+                        ? 'حوّل أي ملف PDF إلى رمز QR Code'
+                        : ($translator->locale() === 'fr' ? 'Convertissez tout fichier PDF en QR Code' : 'Convert Any PDF File Into a QR Code') ?>
+                </h2>
+                <p class="qn-muted" style="font-size:1rem;">
+                    <?= $translator->locale() === 'ar'
+                        ? 'ارفع كتالوجاتك، قوائم الطعام، الكتب، أو الفواتير، واحصل فوراً على رمز QR جاهز للطباعة والمشاركة مع عملائك عبر الهواتف الذكية.'
+                        : ($translator->locale() === 'fr'
+                            ? 'Déposez vos catalogues, menus, livres ou factures et obtenez immédiatement un QR Code prêt à imprimer.'
+                            : 'Turn catalogs, menus, books, or invoices into an instant print-ready QR code for smartphones.') ?>
+                </p>
+                <a href="<?= e($router->route('dashboard.pdf_qr')) ?>" class="qn-btn qn-btn--teal qn-mt-16">
+                    <?= Icon::svg('qr', 17) ?> <?= $translator->locale() === 'ar' ? 'ابدأ تحويل PDF الآن' : 'Open PDF → QR Studio' ?>
+                </a>
+            </div>
+            <a href="<?= e($router->route('dashboard.pdf_qr')) ?>" class="qn-dropzone" style="text-decoration:none;">
+                <span class="qn-dropzone__icon"><?= Icon::svg('file', 34) ?></span>
+                <strong class="qn-dropzone__title">
+                    <?= $translator->locale() === 'ar' ? 'اسحب وأفلت ملف الـ PDF هنا' : ($translator->locale() === 'fr' ? 'Glissez-déposez votre PDF ici' : 'Drag and drop your PDF file here') ?>
+                </strong>
+                <span class="qn-dropzone__sub">
+                    <?= $translator->locale() === 'ar' ? 'أو تصفح من جهازك (الحد الأقصى: 50 ميجابايت)' : ($translator->locale() === 'fr' ? 'ou parcourez votre appareil (max : 50 Mo)' : 'or browse from your device (max: 50 MB)') ?>
+                </span>
+            </a>
+        </div>
+    </div>
+</section>
+
 <!-- Pastel Glass Use-Case Categories -->
 <section class="qn-section">
     <div class="qn-section__center">

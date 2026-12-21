@@ -60,6 +60,77 @@
         });
     }
 
+    // Drag & Drop PDF Zone validation (max 50 MB, PDF only — never fakes uploads when disabled)
+    var dropzone = document.getElementById('qn-pdf-dropzone');
+    var pdfInput = document.getElementById('qn-pdf-file');
+    var pdfStatus = document.getElementById('qn-pdf-status');
+    if (dropzone && pdfInput && pdfStatus) {
+        var maxMb = parseInt(dropzone.getAttribute('data-max-mb') || '50', 10);
+        var localOnly = dropzone.getAttribute('data-local-only') === '1';
+
+        function inspectPdfFile(file) {
+            pdfStatus.classList.remove('is-error');
+            if (!file) {
+                pdfStatus.textContent = '';
+                return;
+            }
+            var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            var sizeMb = file.size / 1048576;
+            if (!isPdf) {
+                pdfStatus.classList.add('is-error');
+                pdfStatus.textContent = 'Invalid file type. Only PDF documents are allowed.';
+                pdfInput.value = '';
+                return;
+            }
+            if (sizeMb > maxMb) {
+                pdfStatus.classList.add('is-error');
+                pdfStatus.textContent = 'File is too large (' + sizeMb.toFixed(1) + ' MB). Max allowed: ' + maxMb + ' MB.';
+                pdfInput.value = '';
+                return;
+            }
+            if (localOnly) {
+                pdfStatus.textContent = 'Valid PDF: ' + file.name + ' (' + sizeMb.toFixed(2) + ' MB). Direct upload is disabled on InfinityFree — paste its Google Drive / HTTPS link below.';
+            } else {
+                pdfStatus.textContent = 'Ready to upload: ' + file.name + ' (' + sizeMb.toFixed(2) + ' MB)';
+                var titleInput = document.getElementById('pdf-up-title');
+                if (titleInput && !titleInput.value) {
+                    titleInput.value = file.name.replace(/\.pdf$/i, '');
+                }
+            }
+        }
+
+        ['dragenter', 'dragover'].forEach(function (ev) {
+            dropzone.addEventListener(ev, function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('is-dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+            dropzone.addEventListener(ev, function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('is-dragover');
+            });
+        });
+        dropzone.addEventListener('drop', function (e) {
+            var dt = e.dataTransfer;
+            if (dt && dt.files && dt.files.length > 0) {
+                try {
+                    pdfInput.files = dt.files;
+                } catch (err) {
+                    // Some browsers restrict programmatic assignment.
+                }
+                inspectPdfFile(dt.files[0]);
+            }
+        });
+        pdfInput.addEventListener('change', function () {
+            if (pdfInput.files && pdfInput.files.length > 0) {
+                inspectPdfFile(pdfInput.files[0]);
+            }
+        });
+    }
+
     // Confirmation prompts on destructive forms
     document.querySelectorAll('[data-confirm]').forEach(function (el) {
         el.addEventListener('click', function (e) {
